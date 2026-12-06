@@ -3,3 +3,4 @@ node_modules/
 .DS_Store
 .local-data.json
 .local-media/
+__pycache__/
