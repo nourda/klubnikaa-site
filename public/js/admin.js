@@ -1,9 +1,16 @@
-import { T, getLang, setLang } from "/js/i18n.js";
+import { T, getLang, setLang, fmtPrice, ORDER_FLOW, orderStatusLabel, fmtDateTime } from "/js/i18n.js";
 
 let lang = getLang();
 let password = "";
 let products = [];   // working copy
 let original = "";   // JSON snapshot of last saved state
+let orders = [];
+let tab = "orders";
+let orderFilter = "active";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const FINISHED = ["done", "cancelled"];
+const PP_TEXT = ["title_kk", "title_ru", "text_kk", "text_ru"];
+let popup = { enabled: false, image: "" };
 const SETTINGS = ["notice_kk", "notice_ru", "pickup_kk", "pickup_ru"];
 const STATUSES = ["available", "preorder", "out", "hidden"];
 
@@ -27,12 +34,17 @@ function snapshot() {
   return JSON.stringify({
     p: products.map(({ id, price, count, status }) => ({ id, price, count, status })),
     s: SETTINGS.map((k) => $("#" + k).value),
+    pp: { enabled: $("#pp_enabled").checked, image: popup.image, ...Object.fromEntries(PP_TEXT.map((k) => [k, $("#pp_" + k).value])) },
   });
 }
 
 function applyData(data) {
   products = data.products.map((p) => ({ ...p }));
   for (const k of SETTINGS) $("#" + k).value = data.settings?.[k] || "";
+  popup = { enabled: false, image: "", ...(data.settings?.popup || {}) };
+  $("#pp_enabled").checked = !!popup.enabled;
+  for (const k of PP_TEXT) $("#pp_" + k).value = popup[k] || "";
+  renderPhoto();
   renderRows();
   original = snapshot();
   updateDirty();
@@ -47,8 +59,9 @@ async function login(e) {
     try { sessionStorage.setItem("adminpw", password); } catch {}
     $("#loginView").hidden = true;
     $("#editView").hidden = false;
-    $("#saveBar").hidden = false;
     applyData(data);
+    showTab(tab);
+    loadOrders();
   } catch (err) {
     password = "";
     try { sessionStorage.removeItem("adminpw"); } catch {}
@@ -112,6 +125,7 @@ async function save() {
   $("#saveMsg").textContent = t().saving;
   try {
     const settings = Object.fromEntries(SETTINGS.map((k) => [k, $("#" + k).value]));
+    settings.popup = JSON.parse(snapshot()).pp;
     const data = await api({
       action: "save",
       products: products.map(({ id, price, count, status }) => ({ id, price, count, status })),
@@ -136,10 +150,55 @@ function renderStatic() {
 document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => {
   lang = b.dataset.lang; setLang(lang); renderStatic();
   if (products.length) { const keep = original; renderRows(); original = keep; updateDirty(); }
+  if (orders.length || password) renderOrders();
 }));
 $("#loginForm").onsubmit = login;
 $("#saveBtn").onclick = save;
 SETTINGS.forEach((k) => ($("#" + k).oninput = updateDirty));
+PP_TEXT.forEach((k) => ($("#pp_" + k).oninput = updateDirty));
+$("#pp_enabled").onchange = updateDirty;
+
+// ---------------- pop-up photo ----------------
+function renderPhoto() {
+  $("#pp_preview").hidden = !popup.image;
+  if (popup.image) $("#pp_preview").src = popup.image;
+  $("#pp_remove").hidden = !popup.image;
+}
+$("#pp_remove").onclick = () => { popup.image = ""; renderPhoto(); updateDirty(); };
+
+function resizeImage(file, max = 1200) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+$("#pp_file").onchange = async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  $("#pp_status").textContent = t().uploading;
+  try {
+    const data = await resizeImage(file);
+    const { url } = await api({ action: "upload_image", data, type: "image/jpeg" });
+    popup.image = url;
+    renderPhoto();
+    updateDirty();
+    $("#pp_status").textContent = "";
+  } catch {
+    $("#pp_status").textContent = t().error;
+  }
+};
 $("#logout").onclick = () => {
   try { sessionStorage.removeItem("adminpw"); } catch {}
   location.reload();
@@ -147,6 +206,110 @@ $("#logout").onclick = () => {
 window.addEventListener("beforeunload", (e) => {
   if ($("#saveMsg").classList.contains("dirty")) e.preventDefault();
 });
+
+
+// ---------------- tabs ----------------
+function showTab(name) {
+  tab = name;
+  document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  $("#ordersView").hidden = name !== "orders";
+  $("#productsView").hidden = name !== "products";
+  $("#promoView").hidden = name !== "promo";
+  $("#saveBar").hidden = name === "orders";
+}
+document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { showTab(b.dataset.tab); if (b.dataset.tab === "orders") loadOrders(); }));
+
+// ---------------- orders ----------------
+async function loadOrders() {
+  try {
+    const data = await api({ action: "orders" });
+    orders = data.orders || [];
+    renderOrders();
+  } catch (err) {
+    if (err.status === 401) location.reload();
+  }
+}
+
+function renderOrders() {
+  const L = t();
+  const active = orders.filter((o) => !FINISHED.includes(o.status));
+  const finished = orders.filter((o) => FINISHED.includes(o.status));
+  const newOnes = orders.filter((o) => o.status === "new").length;
+  $("#newCount").hidden = !newOnes;
+  $("#newCount").textContent = newOnes;
+  $("#cntActive").textContent = active.length;
+  $("#cntFinished").textContent = finished.length;
+  document.querySelectorAll("[data-f]").forEach((b) => b.classList.toggle("on", b.dataset.f === orderFilter));
+
+  const list = orderFilter === "active" ? active : finished;
+  const wrap = $("#orderList");
+  // keep a note the admin is typing
+  const typing = document.activeElement?.dataset?.note;
+  const typed = typing ? document.activeElement.value : null;
+
+  wrap.innerHTML = list.length ? "" : `<p class="muted">${L.noOrders}</p>`;
+  for (const o of list) {
+    const flow = ORDER_FLOW[o.method];
+    const cur = flow.indexOf(o.status);
+    const whenText = o.when?.asap ? L.nowMsg
+      : [o.when?.date ? o.when.date.split("-").reverse().join(".") : "", o.when?.time].filter(Boolean).join(", ");
+    const link = `${location.origin}/o/${o.id}`;
+    const card = document.createElement("article");
+    card.className = `ocard order st-${o.status}`;
+    card.innerHTML = `
+      <div class="ohead">
+        <h2>№${esc(o.id)}</h2>
+        <span class="pill st-${o.status}">${esc(orderStatusLabel(L, o.status, o.method))}</span>
+      </div>
+      <p class="muted small">${fmtDateTime(o.createdAt, lang)} · ${o.method === "delivery" ? L.delivery : L.pickupOpt}${whenText ? ` · ${esc(whenText)}` : ""}</p>
+      <div class="oitems-mini">
+        ${o.items.map((it) => `<span><img src="${esc(it.image)}" alt="">№${it.num} × ${it.qty}</span>`).join("")}
+      </div>
+      <dl class="odetails">
+        ${o.total ? `<dt>${L.total}</dt><dd><b>${fmtPrice(o.total)}</b>${o.partial ? ` <small class="muted">(${L.totalPartial})</small>` : ""}</dd>` : ""}
+        ${o.method === "delivery" ? `<dt>${L.msgAddress}</dt><dd>${esc(o.address)}</dd>` : ""}
+        ${o.name ? `<dt>${L.msgName}</dt><dd>${esc(o.name)}</dd>` : ""}
+        ${o.comment ? `<dt>${L.msgComment}</dt><dd>${esc(o.comment)}</dd>` : ""}
+      </dl>
+      <div class="ostep-btns">
+        ${flow.map((st, i) => `<button type="button" data-st="${st}" class="${i < cur ? "past" : i === cur ? "cur" : ""}">${i + 1}. ${esc(orderStatusLabel(L, st, o.method))}</button>`).join("")}
+        <button type="button" data-st="cancelled" class="cancel ${o.status === "cancelled" ? "cur" : ""}">✕ ${L.cancelOrder}</button>
+      </div>
+      <div class="onote">
+        <input type="text" data-note="${o.id}" maxlength="300" placeholder="${esc(L.notePh)}" value="${esc(o.note || "")}">
+        <button type="button" class="btn btn-sm" data-savenote>${L.saveNote}</button>
+      </div>
+      <div class="olinks">
+        <a href="${link}" target="_blank">${L.openTrack}</a>
+        <button type="button" class="link" data-copy>${L.copyLink}</button>
+      </div>`;
+    card.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => updateOrder(o.id, { status: b.dataset.st })));
+    card.querySelector("[data-savenote]").onclick = () =>
+      updateOrder(o.id, { note: card.querySelector("[data-note]").value });
+    card.querySelector("[data-copy]").onclick = async (e) => {
+      try { await navigator.clipboard.writeText(link); e.target.textContent = L.copied; } catch {}
+    };
+    wrap.append(card);
+  }
+  if (typing) {
+    const inp = wrap.querySelector(`[data-note="${typing}"]`);
+    if (inp) { inp.value = typed; inp.focus(); }
+  }
+}
+
+async function updateOrder(id, patch) {
+  try {
+    const { order } = await api({ action: "order_update", id, ...patch });
+    orders = orders.map((o) => (o.id === id ? order : o));
+    renderOrders();
+  } catch (err) {
+    alert(t().error);
+  }
+}
+
+document.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { orderFilter = b.dataset.f; renderOrders(); }));
+$("#refreshOrders").onclick = loadOrders;
+setInterval(() => { if (password && tab === "orders" && !document.hidden) loadOrders(); }, 30000);
 
 renderStatic();
 if (password) login();

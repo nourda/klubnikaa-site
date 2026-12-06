@@ -1,10 +1,13 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { store, loadCatalog, DEFAULTS, STATUSES } from "../lib/shared.mjs";
+import { store, loadCatalog, DEFAULTS, STATUSES, ORDER_STATUSES, listOrders, getOrder, orderKey, clean, newOrderId } from "../lib/shared.mjs";
 
 // Admin API: POST /api/admin
 //   Header:  Authorization: Bearer <ADMIN_PASSWORD>
 //   Body:    { action: "login" }
 //            { action: "save", products: [{id, price, count, status}], settings: {...} }
+//            { action: "orders" }                                   -> list of orders, newest first
+//            { action: "order_update", id, status?, note? }         -> change checkpoint / note
+//            { action: "upload_image", data: <base64>, type }       -> { url } for the pop-up photo
 // The password is set in Netlify -> Site configuration -> Environment variables.
 
 const sha = (s) => createHash("sha256").update(String(s)).digest();
@@ -58,15 +61,62 @@ export default async (req) => {
       };
     }
     const s = body.settings || {};
+    const st = store();
+    const prev = (await st.get("settings", { type: "json" })) || {};
+    const pp = s.popup || {};
+    const popup = {
+      enabled: pp.enabled === true,
+      image: typeof pp.image === "string" && /^\/api\/media\/[A-Z0-9]{8,12}$/.test(pp.image) ? pp.image : "",
+      title_kk: cleanText(pp.title_kk, 120),
+      title_ru: cleanText(pp.title_ru, 120),
+      text_kk: cleanText(pp.text_kk),
+      text_ru: cleanText(pp.text_ru),
+    };
+    // new version whenever the content changes, so clients see the updated pop-up again
+    const { version: _v, ...prevContent } = prev.popup || {};
+    popup.version = JSON.stringify(prevContent) === JSON.stringify(popup) && prev.popup?.version
+      ? prev.popup.version
+      : new Date().toISOString();
     const settings = {
       notice_kk: cleanText(s.notice_kk),
       notice_ru: cleanText(s.notice_ru),
       pickup_kk: cleanText(s.pickup_kk),
       pickup_ru: cleanText(s.pickup_ru),
+      popup,
     };
-    const st = store();
     await Promise.all([st.setJSON("overrides", overrides), st.setJSON("settings", settings)]);
     return Response.json({ ok: true, ...(await loadCatalog()) });
+  }
+
+  if (body.action === "upload_image") {
+    const type = ["image/jpeg", "image/webp", "image/png"].includes(body.type) ? body.type : null;
+    if (!type || typeof body.data !== "string") return Response.json({ error: "bad_image" }, { status: 400 });
+    const buf = Buffer.from(body.data, "base64");
+    if (!buf.length || buf.length > 3_000_000) return Response.json({ error: "image_too_large" }, { status: 400 });
+    const id = newOrderId();
+    await store().set(`media/${id}`, buf, { metadata: { contentType: type } });
+    return Response.json({ ok: true, url: `/api/media/${id}` });
+  }
+
+  if (body.action === "orders") {
+    return Response.json({ ok: true, orders: await listOrders() }, { headers: { "cache-control": "no-store" } });
+  }
+
+  if (body.action === "order_update") {
+    const order = await getOrder(body.id);
+    if (!order) return Response.json({ error: "not_found" }, { status: 404 });
+    const now = new Date().toISOString();
+    if (body.status !== undefined) {
+      if (!ORDER_STATUSES.includes(body.status)) return Response.json({ error: "bad_status" }, { status: 400 });
+      if (body.status !== order.status) {
+        order.status = body.status;
+        order.history = [...(order.history || []), { status: body.status, at: now }];
+      }
+    }
+    if (body.note !== undefined) order.note = clean(body.note, 300);
+    order.updatedAt = now;
+    await store().setJSON(orderKey(order.id), order);
+    return Response.json({ ok: true, order });
   }
 
   return Response.json({ error: "unknown_action" }, { status: 400 });

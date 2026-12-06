@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/order.css">
 </head>
 <body>
   <header class="top">
@@ -44,7 +45,43 @@
       <button id="logout" class="link" data-t="logout"></button>
     </div>
 
-    <details class="box" id="shopBox">
+    <nav class="tabs">
+      <button data-tab="orders" class="on"><span data-t="ordersTab"></span> <b id="newCount" hidden></b></button>
+      <button data-tab="products" data-t="productsTab"></button>
+      <button data-tab="promo" data-t="promoTab"></button>
+    </nav>
+
+    <section id="ordersView">
+      <div class="orders-bar">
+        <div class="chips" id="orderFilter">
+          <button class="chip on" data-f="active"><span data-t="active"></span> <span id="cntActive"></span></button>
+          <button class="chip" data-f="finished"><span data-t="finished"></span> <span id="cntFinished"></span></button>
+        </div>
+        <button class="link" id="refreshOrders" data-t="refresh"></button>
+      </div>
+      <div id="orderList" class="olist"></div>
+    </section>
+
+    <section id="promoView" hidden>
+      <div class="box">
+        <div class="box-title" data-t="popupBox"></div>
+        <label class="switch"><input type="checkbox" id="pp_enabled"> <span data-t="popupOn"></span></label>
+        <div class="pp-photo">
+          <img id="pp_preview" alt="" hidden>
+          <div class="pp-photo-btns">
+            <label class="btn btn-sm btn-file"><span data-t="choosePhoto"></span><input type="file" id="pp_file" accept="image/*" hidden></label>
+            <button type="button" class="link" id="pp_remove" data-t="removePhoto" hidden></button>
+            <span id="pp_status" class="muted"></span>
+          </div>
+        </div>
+        <div class="two">
+          <label><span><span data-t="titleF"></span> · ҚАЗ</span><input id="pp_title_kk" maxlength="120"></label>
+          <label><span><span data-t="titleF"></span> · РУС</span><input id="pp_title_ru" maxlength="120"></label>
+          <label><span><span data-t="textF"></span> · ҚАЗ</span><textarea id="pp_text_kk" rows="3"></textarea></label>
+          <label><span><span data-t="textF"></span> · РУС</span><textarea id="pp_text_ru" rows="3"></textarea></label>
+        </div>
+      </div>
+    <details class="box" id="shopBox" open>
       <summary data-t="shopInfo"></summary>
       <div class="two">
         <label><span><span data-t="notice"></span> · ҚАЗ</span><textarea id="notice_kk" rows="2"></textarea></label>
@@ -53,8 +90,13 @@
         <label><span><span data-t="pickup"></span> · РУС</span><textarea id="pickup_ru" rows="2"></textarea></label>
       </div>
     </details>
+    </section>
+
+    <section id="productsView" hidden>
+
 
     <div class="rows" id="rows"></div>
+    </section>
   </main>
 
   <div class="savebar" id="saveBar" hidden>

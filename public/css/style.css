@@ -159,3 +159,31 @@ dialog::backdrop { background: rgba(30, 14, 9, .55); }
 .hint-row .hint { margin: 0; flex: 1 1 260px; }
 .sort { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .sort select { font: inherit; font-weight: 600; color: var(--ink); border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 10px; }
+
+/* order placed */
+.done { text-align: center; align-items: stretch; }
+.done h2 { font-family: "Lora", serif; margin: 0; font-size: 22px; }
+.done p { margin: 0; color: var(--muted); }
+.done-icon { width: 56px; height: 56px; border-radius: 50%; background: #1f9d55; color: #fff; font-size: 30px; line-height: 56px; margin: 4px auto 0; }
+a.btn { display: block; text-align: center; text-decoration: none; }
+.btn-ghost { background: #fff; color: var(--choc); border: 1px solid var(--line); }
+.btn-ghost:hover { background: var(--bg); }
+.link-btn { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 6px; }
+.myorder-wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.myorder { display: inline-block; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--choc); text-decoration: none; }
+
+/* contact buttons */
+.contact-bar { max-width: 1100px; margin: -4px auto 8px; padding: 0 16px; display: flex; gap: 8px; }
+.cbtn { flex: 1; max-width: 220px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; font-weight: 700; text-decoration: none; color: #fff; }
+.cbtn-wa { background: #1f9d55; }
+.cbtn-ig { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.cbtn:hover { filter: brightness(1.05); }
+
+/* pop-up announcement */
+.promo { width: min(440px, 92vw); border-radius: 22px; overflow: hidden; background: #fff; color: var(--ink); padding: 0; position: relative; }
+.promo img { width: 100%; max-height: 60vh; object-fit: cover; display: block; }
+.promo-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.promo-body h2 { font-family: "Lora", serif; font-size: 22px; margin: 0; }
+.promo-body p { margin: 0; white-space: pre-line; color: #5b443c; }
+.promo-body .btn { margin-top: 6px; }
+.promo-x { position: absolute; top: 10px; right: 10px; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.2); }

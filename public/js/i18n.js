@@ -1,5 +1,6 @@
 export const SHOP = {
   name: "klubnikaa.aktobe04",
+  instagram: "https://www.instagram.com/klubnikaa.aktobe04/",
   whatsapp: "77024015182", // +7 702 401 5182, digits only for wa.me
   city: { kk: "Ақтөбе", ru: "Актобе" },
 };
@@ -7,6 +8,7 @@ export const SHOP = {
 export const T = {
   kk: {
     tagline: "Шоколадтағы құлпынай · үйде, сүйіспеншілікпен",
+    writeWa: "WhatsApp-қа жазу",
     title: "Біздің жиынтықтарымыз",
     hint: "Үлкейту үшін фотоны басыңыз. Ұнаған жиынтықтарды таңдап, тапсырысты WhatsApp-қа жіберіңіз.",
     pickupDefault: "Ақтөбе бойынша жеткізу немесе өзі алып кету.",
@@ -63,6 +65,49 @@ export const T = {
     msgComment: "Тілек",
     msgTotal: "Жалпы",
     loading: "Жүктелуде…",
+    // orders & tracking
+    os: { new: "Қабылдауды күтуде", accepted: "Қабылданды", making: "Дайындалуда", ready: "Дайын",
+          delivering: "Жолда", waiting: "Алып кетуге дайын", done: "Аяқталды", cancelled: "Бас тартылды" },
+    doneDelivery: "Жеткізілді",
+    donePickup: "Берілді",
+    placeOrder: "Тапсырысты рәсімдеу",
+    placing: "Рәсімделуде…",
+    orderCreated: (id) => `Тапсырыс №${id} жасалды!`,
+    lastStep: "Соңғы қадам: тапсырысты WhatsApp арқылы жіберіңіз — сонда біз оны бірден көреміз.",
+    trackOrder: "Тапсырысты бақылау",
+    orderTitle: (id) => `Тапсырыс №${id}`,
+    msgOrder: (id) => `Тапсырыс №${id}`,
+    msgTrack: "Тапсырысты бақылау",
+    orderNotFound: "Тапсырыс табылмады. Сілтемені тексеріңіз.",
+    autoRefresh: "Күйі өздігінен жаңарады",
+    noteFromShop: "Дүкеннен хабарлама",
+    items: "Құрамы",
+    placedAt: "Берілген уақыты",
+    backToShop: "Каталогқа оралу",
+    myOrder: "Менің тапсырысым",
+    orderErr: "Тапсырысты сақтау мүмкін болмады. Хабарлама бақылау сілтемесіз жіберіледі.",
+    ordersTab: "Тапсырыстар",
+    productsTab: "Өнімдер",
+    promoTab: "Жарнама",
+    active: "Белсенді",
+    finished: "Аяқталған",
+    noOrders: "Тапсырыс жоқ",
+    cancelOrder: "Бас тарту",
+    saveNote: "Сақтау",
+    notePh: "Клиентке хабарлама (мысалы: курьер 15:00-де келеді)",
+    copyLink: "Сілтемені көшіру",
+    copied: "Көшірілді ✓",
+    openTrack: "Бақылау бетін ашу",
+    refresh: "Жаңарту",
+    popupBox: "Жарнама терезесі (сайт ашылғанда шығады)",
+    popupOn: "Көрсету",
+    photo: "Фото",
+    choosePhoto: "Фото таңдау",
+    removePhoto: "Фотоны өшіру",
+    uploading: "Жүктелуде…",
+    titleF: "Тақырып",
+    textF: "Мәтін",
+    previewPopup: "Алдын ала қарау",
     // admin
     adminTitle: "Басқару панелі",
     password: "Құпиясөз",
@@ -84,6 +129,7 @@ export const T = {
   },
   ru: {
     tagline: "Клубника в шоколаде · домашнее, с любовью",
+    writeWa: "Написать в WhatsApp",
     title: "Наши наборы",
     hint: "Нажмите на фото, чтобы увеличить. Выберите понравившиеся наборы и отправьте заказ в WhatsApp.",
     pickupDefault: "Доставка по Актобе или самовывоз.",
@@ -145,6 +191,49 @@ export const T = {
     msgComment: "Пожелания",
     msgTotal: "Итого",
     loading: "Загрузка…",
+    // orders & tracking
+    os: { new: "Ожидает подтверждения", accepted: "Принят", making: "Готовится", ready: "Готов",
+          delivering: "В пути", waiting: "Готов к самовывозу", done: "Завершён", cancelled: "Отменён" },
+    doneDelivery: "Доставлен",
+    donePickup: "Выдан",
+    placeOrder: "Оформить заказ",
+    placing: "Оформляем…",
+    orderCreated: (id) => `Заказ №${id} создан!`,
+    lastStep: "Последний шаг: отправьте заказ в WhatsApp — так мы сразу его увидим.",
+    trackOrder: "Отследить заказ",
+    orderTitle: (id) => `Заказ №${id}`,
+    msgOrder: (id) => `Заказ №${id}`,
+    msgTrack: "Отследить заказ",
+    orderNotFound: "Заказ не найден. Проверьте ссылку.",
+    autoRefresh: "Статус обновляется автоматически",
+    noteFromShop: "Сообщение от магазина",
+    items: "Состав",
+    placedAt: "Время заказа",
+    backToShop: "Вернуться в каталог",
+    myOrder: "Мой заказ",
+    orderErr: "Не удалось сохранить заказ. Сообщение будет отправлено без ссылки отслеживания.",
+    ordersTab: "Заказы",
+    productsTab: "Товары",
+    promoTab: "Объявления",
+    active: "Активные",
+    finished: "Завершённые",
+    noOrders: "Заказов нет",
+    cancelOrder: "Отменить",
+    saveNote: "Сохранить",
+    notePh: "Сообщение клиенту (например: курьер приедет в 15:00)",
+    copyLink: "Копировать ссылку",
+    copied: "Скопировано ✓",
+    openTrack: "Открыть страницу заказа",
+    refresh: "Обновить",
+    popupBox: "Всплывающее объявление (при открытии сайта)",
+    popupOn: "Показывать",
+    photo: "Фото",
+    choosePhoto: "Выбрать фото",
+    removePhoto: "Удалить фото",
+    uploading: "Загрузка…",
+    titleF: "Заголовок",
+    textF: "Текст",
+    previewPopup: "Предпросмотр",
     adminTitle: "Панель управления",
     password: "Пароль",
     login: "Войти",
@@ -173,3 +262,17 @@ export function setLang(l) {
 }
 
 export const fmtPrice = (n) => n.toLocaleString("ru-RU").replace(/ /g, " ") + " ₸";
+
+// Order checkpoints per method (must match netlify/lib/shared.mjs)
+export const ORDER_FLOW = {
+  delivery: ["new", "accepted", "making", "ready", "delivering", "done"],
+  pickup: ["new", "accepted", "making", "waiting", "done"],
+};
+export function orderStatusLabel(L, status, method) {
+  if (status === "done") return method === "pickup" ? L.donePickup : L.doneDelivery;
+  return L.os[status] || status;
+}
+export const fmtDateTime = (iso, lang) =>
+  new Date(iso).toLocaleString(lang === "ru" ? "ru-RU" : "kk-KZ", {
+    timeZone: "Asia/Aqtobe", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+  });

@@ -5,6 +5,12 @@
 [functions]
   node_bundler = "esbuild"
 
+# Order tracking page: /o/7KQ2MX9P
+[[redirects]]
+  from = "/o/*"
+  to = "/order.html"
+  status = 200
+
 # Pretty URL for the admin page
 [[redirects]]
   from = "/admin"

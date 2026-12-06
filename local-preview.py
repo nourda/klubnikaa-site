@@ -6,14 +6,22 @@
 Mimics the two Netlify functions (/api/catalog and /api/admin). Admin edits are
 saved to .local-data.json next to this file - they do NOT touch the live site.
 """
-import http.server, json, os, socketserver, sys, time
+import base64, http.server, json, os, re, secrets, socketserver, sys, time
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.join(ROOT, "public")
 DATA = os.path.join(ROOT, ".local-data.json")
+MEDIA = os.path.join(ROOT, ".local-media")
 PASSWORD = os.environ.get("ADMIN_PASSWORD", "test123")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 STATUSES = ["available", "preorder", "out", "hidden"]
+ORDER_STATUSES = ["new", "accepted", "making", "ready", "delivering", "waiting", "done", "cancelled"]
+ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def defaults():
@@ -23,9 +31,48 @@ def defaults():
 
 def load_saved():
     try:
-        return json.load(open(DATA, encoding="utf-8"))
+        d = json.load(open(DATA, encoding="utf-8"))
     except Exception:
-        return {"overrides": {}, "settings": {}}
+        d = {}
+    d.setdefault("overrides", {}); d.setdefault("settings", {}); d.setdefault("orders", {})
+    return d
+
+
+def write_saved(d):
+    json.dump(d, open(DATA, "w", encoding="utf-8"), ensure_ascii=False)
+
+
+def create_order(body):
+    cat = {p["id"]: p for p in catalog()["products"]}
+    items = []
+    for it in (body.get("items") or [])[:20]:
+        p = cat.get(it.get("id"))
+        if not p or p["status"] in ("out", "hidden"):
+            continue
+        qty = min(20, max(1, int(it.get("qty") or 1)))
+        items.append({"id": p["id"], "num": p["num"], "category": p["category"], "image": p["image"], "qty": qty, "price": p.get("price")})
+    if not items:
+        return None, "no_items"
+    method = "pickup" if body.get("method") == "pickup" else "delivery"
+    address = str(body.get("address") or "").strip()[:300]
+    if method == "delivery" and not address:
+        return None, "address_required"
+    w = body.get("when") or {}
+    asap = w.get("asap") is not False
+    date = w.get("date") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(w.get("date") or "")) else ""
+    tm = w.get("time") if re.fullmatch(r"\d{2}:\d{2}", str(w.get("time") or "")) else ""
+    total = sum(i["price"] * i["qty"] for i in items if i["price"] is not None)
+    oid = "".join(secrets.choice(ALPHABET) for _ in range(8))
+    ts = now_iso()
+    order = {"id": oid, "createdAt": ts, "items": items, "total": total,
+             "partial": any(i["price"] is None for i in items), "method": method,
+             "address": address if method == "delivery" else "",
+             "when": {"asap": asap, "date": "" if asap else date, "time": "" if asap else tm},
+             "name": str(body.get("name") or "").strip()[:80], "comment": str(body.get("comment") or "").strip()[:500],
+             "lang": "ru" if body.get("lang") == "ru" else "kk", "status": "new",
+             "history": [{"status": "new", "at": ts}], "note": ""}
+    d = load_saved(); d["orders"][oid] = order; write_saved(d)
+    return oid, None
 
 
 def catalog():
@@ -59,11 +106,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/api/catalog":
             return self.send_json(catalog())
+        m = re.fullmatch(r"/api/orders/([A-Za-z0-9]+)", path)
+        if m:
+            o = load_saved()["orders"].get(m.group(1).upper())
+            return self.send_json(o) if o else self.send_json({"error": "not_found"}, 404)
+        m = re.fullmatch(r"/api/media/([A-Z0-9]{8,12})", path)
+        if m:
+            f = os.path.join(MEDIA, m.group(1))
+            if not os.path.exists(f):
+                return self.send_json({"error": "not_found"}, 404)
+            data = open(f, "rb").read()
+            self.send_response(200); self.send_header("content-type", "image/jpeg")
+            self.send_header("content-length", str(len(data))); self.end_headers(); self.wfile.write(data)
+            return
+        if path.startswith("/o/"):
+            self.path = "/order.html"
         if path == "/admin":
             self.path = "/admin.html"
         return super().do_GET()
 
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/orders":
+            body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))) or b"{}")
+            oid, err = create_order(body)
+            return self.send_json({"id": oid}) if oid else self.send_json({"error": err}, 400)
         if self.path.split("?")[0] != "/api/admin":
             return self.send_json({"error": "not_found"}, 404)
         auth = self.headers.get("authorization", "").replace("Bearer ", "", 1)
@@ -85,8 +151,44 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     }
             s = body.get("settings", {})
             settings = {k: str(s.get(k, ""))[:600].strip() for k in ["notice_kk", "notice_ru", "pickup_kk", "pickup_ru"]}
-            json.dump({"overrides": ov, "settings": settings}, open(DATA, "w", encoding="utf-8"), ensure_ascii=False)
+            pp = s.get("popup") or {}
+            popup = {"enabled": pp.get("enabled") is True,
+                     "image": pp.get("image") if re.fullmatch(r"/api/media/[A-Z0-9]{8,12}", str(pp.get("image") or "")) else "",
+                     **{k: str(pp.get(k) or "").strip()[:600] for k in ["title_kk", "title_ru", "text_kk", "text_ru"]}}
+            prev = dict(load_saved()["settings"].get("popup") or {})
+            pv = prev.pop("version", None)
+            popup["version"] = pv if (pv and prev == popup) else now_iso()
+            settings["popup"] = popup
+            d = load_saved(); d["overrides"] = ov; d["settings"] = settings; write_saved(d)
             return self.send_json({"ok": True, **catalog()})
+        if body.get("action") == "upload_image":
+            try:
+                raw = base64.b64decode(body.get("data") or "")
+            except Exception:
+                raw = b""
+            if not raw or len(raw) > 3_000_000:
+                return self.send_json({"error": "bad_image"}, 400)
+            os.makedirs(MEDIA, exist_ok=True)
+            mid = "".join(secrets.choice(ALPHABET) for _ in range(8))
+            open(os.path.join(MEDIA, mid), "wb").write(raw)
+            return self.send_json({"ok": True, "url": f"/api/media/{mid}"})
+        if body.get("action") == "orders":
+            orders = sorted(load_saved()["orders"].values(), key=lambda o: o["createdAt"], reverse=True)
+            return self.send_json({"ok": True, "orders": orders})
+        if body.get("action") == "order_update":
+            d = load_saved(); o = d["orders"].get(body.get("id"))
+            if not o:
+                return self.send_json({"error": "not_found"}, 404)
+            ts = now_iso()
+            if "status" in body:
+                if body["status"] not in ORDER_STATUSES:
+                    return self.send_json({"error": "bad_status"}, 400)
+                if body["status"] != o["status"]:
+                    o["status"] = body["status"]; o["history"].append({"status": body["status"], "at": ts})
+            if "note" in body:
+                o["note"] = str(body["note"] or "").strip()[:300]
+            o["updatedAt"] = ts; write_saved(d)
+            return self.send_json({"ok": True, "order": o})
         return self.send_json({"error": "unknown_action"}, 400)
 
     def guess_type(self, path):

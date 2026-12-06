@@ -9,7 +9,7 @@ let priceBand = "all";
 let cart = loadCart(); // { id: qty }
 let method = "delivery"; // "delivery" | "pickup"
 let when = "now";        // "now" | "later"
-let sortMode = "asc";    // "asc" | "desc" | "num"
+let sortMode = "num";    // "num" | "asc" | "desc"
 
 const $ = (s) => document.querySelector(s);
 const t = () => T[lang];
@@ -43,6 +43,26 @@ async function load() {
     if (!p || p.status === "out" || p.status === "hidden") delete cart[id];
   }
   render();
+  maybePromo();
+}
+
+function maybePromo() {
+  const pp = settings.popup;
+  if (!pp?.enabled) return;
+  const title = pp[`title_${lang}`] || pp.title_kk || pp.title_ru || "";
+  const text = pp[`text_${lang}`] || pp.text_kk || pp.text_ru || "";
+  if (!pp.image && !title && !text) return;
+  const key = "promoSeen";
+  try { if (sessionStorage.getItem(key) === pp.version) return; } catch {}
+  $("#promoImg").hidden = !pp.image;
+  if (pp.image) $("#promoImg").src = pp.image;
+  $("#promoTitle").hidden = !title; $("#promoTitle").textContent = title;
+  $("#promoText").hidden = !text; $("#promoText").textContent = text;
+  const close = () => { $("#promo").close(); try { sessionStorage.setItem(key, pp.version); } catch {} };
+  $("#promoClose").onclick = close;
+  $("#promoOk").onclick = close;
+  $("#promo").onclick = (e) => { if (e.target.id === "promo") close(); };
+  $("#promo").showModal();
 }
 
 const visible = () => products.filter((p) => p.status !== "hidden");
@@ -52,7 +72,11 @@ function render() {
   document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t()[el.dataset.t]));
   document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   $("#city").textContent = SHOP.city[lang];
+  const lo = lastOrder();
+  $("#myOrder").hidden = !lo;
+  if (lo) { $("#myOrder").href = `/o/${lo}`; $("#myOrder").textContent = `${t().myOrder} →`; }
   $("#waLink").href = `https://wa.me/${SHOP.whatsapp}`;
+  $("#topWa").href = $("#waLink").href;
   $("#pickup").textContent = settings[`pickup_${lang}`] || t().pickupDefault;
   const notice = settings[`notice_${lang}`];
   $("#notice").hidden = !notice;
@@ -150,7 +174,7 @@ function renderCart() {
   $("#cartBar").hidden = n === 0;
   $("#cartBarText").textContent = t().cartBar(n);
   $("#cartBarCta").textContent = t().openCart + " →";
-  $("#sendWa").textContent = t().send;
+  $("#sendWa").textContent = t().placeOrder;
   document.querySelectorAll("[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === method));
   $("#addrWrap").hidden = method !== "delivery";
   $("#deliveryNote").hidden = method !== "delivery";
@@ -195,28 +219,83 @@ function totals(items) {
   return { sum, partial };
 }
 
-function sendWhatsApp() {
-  const items = cartItems();
-  if (!items.length) return;
+function buildMessage(items, orderId) {
   const L = t();
-  const lines = [L.msgHello];
+  const lines = orderId ? [L.msgHello, `${L.msgOrder(orderId)}`] : [L.msgHello];
   for (const { p, qty } of items) {
     lines.push(`• №${p.num} (${L.cat[p.category] || ""}) × ${qty}${p.price != null ? ` — ${fmtPrice(p.price * qty)}` : ""}`);
   }
   const tot = totals(items);
   if (tot.sum) lines.push(`${L.msgTotal}: ${fmtPrice(tot.sum)}${tot.partial ? ` (${L.totalPartial})` : ""}`);
-  const d = $("#fDate").value, nm = $("#fName").value.trim(), c = $("#fComment").value.trim();
-  const addr = $("#fAddress").value.trim();
-  if (method === "delivery" && !addr) { $("#fAddress").focus(); $("#fAddress").classList.add("need"); return; }
+  const d = $("#fDate").value, tm = $("#fTime").value, nm = $("#fName").value.trim(), c = $("#fComment").value.trim();
   lines.push(`${L.msgMethod}: ${method === "delivery" ? L.delivery : L.pickupOpt}`);
-  if (method === "delivery") lines.push(`${L.msgAddress}: ${addr}`);
-  const tm = $("#fTime").value;
+  if (method === "delivery") lines.push(`${L.msgAddress}: ${$("#fAddress").value.trim()}`);
   const whenText = when === "now" ? L.nowMsg
     : [d ? d.split("-").reverse().join(".") : "", tm].filter(Boolean).join(", ");
   if (whenText) lines.push(`${method === "delivery" ? L.timeDelivery : L.timePickup}: ${whenText}`);
   if (nm) lines.push(`${L.msgName}: ${nm}`);
   if (c) lines.push(`${L.msgComment}: ${c}`);
-  window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+  if (orderId) lines.push("", `${L.msgTrack}: ${location.origin}/o/${orderId}`);
+  return `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+function rememberOrder(id) {
+  try {
+    const list = JSON.parse(localStorage.getItem("myOrders") || "[]").filter((x) => x !== id);
+    localStorage.setItem("myOrders", JSON.stringify([id, ...list].slice(0, 10)));
+  } catch {}
+}
+function lastOrder() {
+  try { return JSON.parse(localStorage.getItem("myOrders") || "[]")[0] || null; } catch { return null; }
+}
+
+async function placeOrder() {
+  const items = cartItems();
+  if (!items.length) return;
+  const addr = $("#fAddress").value.trim();
+  if (method === "delivery" && !addr) { $("#fAddress").focus(); $("#fAddress").classList.add("need"); return; }
+
+  const btn = $("#sendWa");
+  btn.disabled = true;
+  btn.textContent = t().placing;
+  let orderId = null;
+  try {
+    const r = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        items: items.map(({ p, qty }) => ({ id: p.id, qty })),
+        method,
+        address: addr,
+        when: { asap: when === "now", date: $("#fDate").value, time: $("#fTime").value },
+        name: $("#fName").value,
+        comment: $("#fComment").value,
+        lang,
+      }),
+    });
+    if (r.ok) orderId = (await r.json()).id;
+  } catch {}
+  btn.disabled = false;
+  showDone(buildMessage(items, orderId), orderId);
+  if (orderId) rememberOrder(orderId);
+  cart = {};
+  saveCart();
+  render();
+}
+
+function showDone(waUrl, orderId) {
+  const L = t();
+  $("#cartForm").hidden = true;
+  const box = $("#donePanel");
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="done-icon">✓</div>
+    <h2>${orderId ? L.orderCreated(orderId) : ""}</h2>
+    <p>${orderId ? L.lastStep : L.orderErr}</p>
+    <a class="btn btn-wa" href="${waUrl}" target="_blank" rel="noopener">${L.send}</a>
+    ${orderId ? `<a class="btn btn-ghost" href="/o/${orderId}">${L.trackOrder}</a>` : ""}
+    <button type="button" class="link-btn" id="doneClose">${L.backToShop}</button>`;
+  $("#doneClose").onclick = () => $("#cart").close();
 }
 
 function openViewer(p) {
@@ -231,7 +310,8 @@ document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => {
   lang = b.dataset.lang; setLang(lang); render();
 }));
 $("#cartBar").onclick = () => $("#cart").showModal();
-$("#sendWa").onclick = sendWhatsApp;
+$("#sendWa").onclick = placeOrder;
+$("#cart").addEventListener("close", () => { $("#cartForm").hidden = false; $("#donePanel").hidden = true; });
 document.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { method = b.dataset.m; renderCart(); }));
 document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { when = b.dataset.w; renderCart(); }));
 $("#sort").onchange = (e) => { sortMode = e.target.value; renderGrid(); };

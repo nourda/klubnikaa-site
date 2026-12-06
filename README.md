@@ -3,7 +3,12 @@
 Product catalogue for chocolate-dipped strawberries, with a password-protected admin page.
 
 - **Public site** `/` — Kazakh by default, РУС switch. Clients pick sets and send one WhatsApp message to +7 702 401 5182.
-- **Admin** `/admin` — set price, strawberry count and status (Бар / Алдын ала тапсырыспен / Қазір жоқ / Жасырын) for every product, plus a top-of-site notice and pickup text. Changes are live immediately, no redeploy.
+- **Order tracking** — every order gets a code (e.g. `7KQ2MX9P`) and the WhatsApp message carries a link `/o/7KQ2MX9P` where the client sees its progress (auto-refreshes).
+- **Admin** `/admin`, three tabs:
+  - **Тапсырыстар** — all orders; tap a checkpoint (Қабылданды → Дайындалуда → Дайын → Жолда / Алып кетуге дайын → Жеткізілді / Берілді, or Бас тарту) and optionally leave a note the client sees.
+  - **Өнімдер** — price, strawberry count and status (Бар / Алдын ала тапсырыспен / Қазір жоқ / Жасырын) for every product. The catalogue can be sorted by price, so new prices re-order it automatically.
+  - **Жарнама** — a pop-up announcement with photo shown when the site opens (once per visit; shows again whenever it is changed), a banner at the top, and the delivery/pickup text.
+- Changes are live immediately, no redeploy.
 
 ## One-time setup (GitHub → Netlify)
 
@@ -33,11 +38,15 @@ Every later change pushed to GitHub redeploys automatically. Prices/statuses set
 ```
 netlify.toml                 build + /admin route
 netlify/functions/catalog.mjs   GET  /api/catalog  (public)
-netlify/functions/admin.mjs     POST /api/admin    (password-protected)
+netlify/functions/admin.mjs     POST /api/admin    (password-protected: products, settings, orders, photo upload)
+netlify/functions/orders.mjs    POST /api/orders, GET /api/orders/:id   (place + track orders)
+netlify/functions/media.mjs     GET  /api/media/:id                    (uploaded pop-up photos)
 netlify/lib/shared.mjs          merges defaults with saved edits (Netlify Blobs)
 public/products.js              the 32 products (starting values)
 public/index.html, js/app.js    catalogue
 public/admin.html, js/admin.js  admin page
+public/order.html, js/order.js  order tracking page (/o/:id)
+local-preview.py, Open preview.bat   run the whole site locally (admin password test123)
 ```
 
 ---
