@@ -1,12 +1,12 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { store, loadCatalog, DEFAULTS, STATUSES, ORDER_STATUSES, listOrders, getOrder, orderKey, clean, newOrderId } from "../lib/shared.mjs";
+import { store, loadCatalog, DEFAULTS, STATUSES, ORDER_STATUSES, ORDER_FLOW, listOrders, getOrder, orderKey, clean, newOrderId } from "../lib/shared.mjs";
 
 // Admin API: POST /api/admin
 //   Header:  Authorization: Bearer <ADMIN_PASSWORD>
 //   Body:    { action: "login" }
 //            { action: "save", products: [{id, price, count, status}], settings: {...} }
 //            { action: "orders" }                                   -> list of orders, newest first
-//            { action: "order_update", id, status?, note? }         -> change checkpoint / note
+//            { action: "order_update", id, status?, note?, method?, address? } -> checkpoint, note, delivery/pickup
 //            { action: "upload_image", data: <base64>, type }       -> { url } for the pop-up photo
 // The password is set in Netlify -> Site configuration -> Environment variables.
 
@@ -114,6 +114,17 @@ export default async (req) => {
       }
     }
     if (body.note !== undefined) order.note = clean(body.note, 300);
+    if (body.address !== undefined) order.address = clean(body.address, 300);
+    if (body.method !== undefined && ["delivery", "pickup"].includes(body.method) && body.method !== order.method) {
+      order.method = body.method;
+      // keep the checkpoint valid for the new flow
+      const swap = { delivering: "waiting", ready: "waiting", waiting: "ready" };
+      if (!ORDER_FLOW[order.method].includes(order.status) && order.status !== "cancelled") {
+        order.status = swap[order.status] || "accepted";
+        order.history = [...(order.history || []), { status: order.status, at: now }];
+      }
+      order.history = [...(order.history || []), { status: `method:${order.method}`, at: now }];
+    }
     order.updatedAt = now;
     await store().setJSON(orderKey(order.id), order);
     return Response.json({ ok: true, order });

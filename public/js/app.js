@@ -228,7 +228,7 @@ function buildMessage(items, orderId) {
   const tot = totals(items);
   if (tot.sum) lines.push(`${L.msgTotal}: ${fmtPrice(tot.sum)}${tot.partial ? ` (${L.totalPartial})` : ""}`);
   const d = $("#fDate").value, tm = $("#fTime").value, nm = $("#fName").value.trim(), c = $("#fComment").value.trim();
-  lines.push(`${L.msgMethod}: ${method === "delivery" ? L.delivery : L.pickupOpt}`);
+  lines.push(`${L.msgMethod}: ${method === "delivery" ? `${L.delivery} (${L.free})` : L.pickupOpt}`);
   if (method === "delivery") lines.push(`${L.msgAddress}: ${$("#fAddress").value.trim()}`);
   const whenText = when === "now" ? L.nowMsg
     : [d ? d.split("-").reverse().join(".") : "", tm].filter(Boolean).join(", ");

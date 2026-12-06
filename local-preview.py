@@ -187,6 +187,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     o["status"] = body["status"]; o["history"].append({"status": body["status"], "at": ts})
             if "note" in body:
                 o["note"] = str(body["note"] or "").strip()[:300]
+            if "address" in body:
+                o["address"] = str(body["address"] or "").strip()[:300]
+            if body.get("method") in ("delivery", "pickup") and body["method"] != o["method"]:
+                o["method"] = body["method"]
+                flow = {"delivery": ["new", "accepted", "making", "ready", "delivering", "done"],
+                        "pickup": ["new", "accepted", "making", "waiting", "done"]}[o["method"]]
+                if o["status"] not in flow and o["status"] != "cancelled":
+                    o["status"] = {"delivering": "waiting", "ready": "waiting", "waiting": "ready"}.get(o["status"], "accepted")
+                    o["history"].append({"status": o["status"], "at": ts})
+                o["history"].append({"status": "method:" + o["method"], "at": ts})
             o["updatedAt"] = ts; write_saved(d)
             return self.send_json({"ok": True, "order": o})
         return self.send_json({"error": "unknown_action"}, 400)

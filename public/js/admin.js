@@ -244,8 +244,9 @@ function renderOrders() {
   const list = orderFilter === "active" ? active : finished;
   const wrap = $("#orderList");
   // keep a note the admin is typing
-  const typing = document.activeElement?.dataset?.note;
-  const typed = typing ? document.activeElement.value : null;
+  const ae = document.activeElement;
+  const typingSel = ae?.dataset?.note ? `[data-note="${ae.dataset.note}"]` : ae?.dataset?.addr ? `[data-addr="${ae.dataset.addr}"]` : null;
+  const typed = typingSel ? ae.value : null;
 
   wrap.innerHTML = list.length ? "" : `<p class="muted">${L.noOrders}</p>`;
   for (const o of list) {
@@ -267,7 +268,6 @@ function renderOrders() {
       </div>
       <dl class="odetails">
         ${o.total ? `<dt>${L.total}</dt><dd><b>${fmtPrice(o.total)}</b>${o.partial ? ` <small class="muted">(${L.totalPartial})</small>` : ""}</dd>` : ""}
-        ${o.method === "delivery" ? `<dt>${L.msgAddress}</dt><dd>${esc(o.address)}</dd>` : ""}
         ${o.name ? `<dt>${L.msgName}</dt><dd>${esc(o.name)}</dd>` : ""}
         ${o.comment ? `<dt>${L.msgComment}</dt><dd>${esc(o.comment)}</dd>` : ""}
       </dl>
@@ -275,24 +275,45 @@ function renderOrders() {
         ${flow.map((st, i) => `<button type="button" data-st="${st}" class="${i < cur ? "past" : i === cur ? "cur" : ""}">${i + 1}. ${esc(orderStatusLabel(L, st, o.method))}</button>`).join("")}
         <button type="button" data-st="cancelled" class="cancel ${o.status === "cancelled" ? "cur" : ""}">✕ ${L.cancelOrder}</button>
       </div>
-      <div class="onote">
-        <input type="text" data-note="${o.id}" maxlength="300" placeholder="${esc(L.notePh)}" value="${esc(o.note || "")}">
-        <button type="button" class="btn btn-sm" data-savenote>${L.saveNote}</button>
+      <div class="omethod">
+        <div class="seg-mini">
+          <button type="button" data-method="delivery" class="${o.method === "delivery" ? "on" : ""}">${L.delivery}</button>
+          <button type="button" data-method="pickup" class="${o.method === "pickup" ? "on" : ""}">${L.pickupOpt}</button>
+        </div>
+        ${o.method === "delivery" ? `<label class="oaddr">${L.msgAddress}
+          <input type="text" data-addr="${o.id}" maxlength="300" value="${esc(o.address || "")}" placeholder="${esc(L.address)}"></label>` : ""}
       </div>
+      <label class="oaddr">${L.noteFromShop}
+        <input type="text" data-note="${o.id}" maxlength="300" placeholder="${esc(L.notePh)}" value="${esc(o.note || "")}">
+      </label>
+      <button type="button" class="btn btn-sm osave" data-savenote>${L.saveNote}</button>
       <div class="olinks">
         <a href="${link}" target="_blank">${L.openTrack}</a>
         <button type="button" class="link" data-copy>${L.copyLink}</button>
       </div>`;
     card.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => updateOrder(o.id, { status: b.dataset.st })));
-    card.querySelector("[data-savenote]").onclick = () =>
-      updateOrder(o.id, { note: card.querySelector("[data-note]").value });
+    card.querySelector("[data-savenote]").onclick = () => {
+      const patch = { note: card.querySelector("[data-note]").value };
+      const a = card.querySelector("[data-addr]");
+      if (a) patch.address = a.value;
+      updateOrder(o.id, patch);
+    };
+    card.querySelectorAll("[data-method]").forEach((b) => (b.onclick = () => {
+      if (b.dataset.method === o.method) return;
+      const patch = { method: b.dataset.method, note: card.querySelector("[data-note]").value };
+      const a = card.querySelector("[data-addr]");
+      if (a) patch.address = a.value;
+      updateOrder(o.id, patch).then(() => {
+        if (patch.method === "delivery") document.querySelector(`[data-addr="${o.id}"]`)?.focus();
+      });
+    }));
     card.querySelector("[data-copy]").onclick = async (e) => {
       try { await navigator.clipboard.writeText(link); e.target.textContent = L.copied; } catch {}
     };
     wrap.append(card);
   }
-  if (typing) {
-    const inp = wrap.querySelector(`[data-note="${typing}"]`);
+  if (typingSel) {
+    const inp = wrap.querySelector(typingSel);
     if (inp) { inp.value = typed; inp.focus(); }
   }
 }

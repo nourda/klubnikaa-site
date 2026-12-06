@@ -41,11 +41,12 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #e9b8a8; border-c
 .seg button.on.s-out { background: #555; border-color: #555; color: #fff; }
 .seg button.on.s-hidden { background: var(--ink); border-color: var(--ink); color: #fff; }
 
+/* save bar sits at the top so nothing in the bottom corner can cover it */
 .savebar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: #fff; box-shadow: 0 -6px 20px rgba(58,31,23,.1);
+  padding: 10px 16px; margin: 0 -16px 12px;
+  background: #fff; box-shadow: 0 6px 20px rgba(58,31,23,.1);
 }
 .savebar .btn { width: auto; padding: 11px 28px; margin: 0; }
 #saveMsg { font-size: 13px; color: var(--muted); }
@@ -73,8 +74,6 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #e9b8a8; border-c
 .ostep-btns button.cur { background: var(--green); border-color: var(--green); color: #fff; }
 .ostep-btns button.cancel { color: #8a3a3a; }
 .ostep-btns button.cancel.cur { background: #555; border-color: #555; color: #fff; }
-.onote { display: flex; gap: 8px; margin-top: 12px; }
-.onote input { flex: 1; }
 .btn-sm { width: auto; margin: 0; padding: 8px 14px; font-size: 13px; }
 .olinks { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; }
 .olinks a { color: var(--red); font-weight: 600; text-decoration: none; }
@@ -88,3 +87,10 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #e9b8a8; border-c
 .pp-photo-btns { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .btn-file { display: inline-block; color: #fff; cursor: pointer; text-align: center; font-weight: 600; }
 .tabs button { padding: 10px 2px; font-size: 12.5px; white-space: nowrap; }
+
+.omethod { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.seg-mini { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; align-self: flex-start; }
+.seg-mini button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.seg-mini button.on { background: var(--choc); color: #fff; }
+.oaddr { margin-top: 8px; }
+.osave { margin-top: 10px; align-self: flex-start; }
