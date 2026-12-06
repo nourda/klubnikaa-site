@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>klubnikaa.aktobe04 · Шоколадтағы құлпынай</title>
+  <meta name="description" content="Шоколадтағы құлпынай жиынтықтары · Ақтөбе. Клубника в шоколаде · Актобе.">
+  <meta property="og:title" content="klubnikaa.aktobe04">
+  <meta property="og:description" content="Шоколадтағы құлпынай · Клубника в шоколаде · Ақтөбе">
+  <meta property="og:image" content="/img/logo-large.jpg">
+  <meta name="theme-color" content="#fbf4ee">
+  <link rel="icon" href="/img/icon-192.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="/img/logo.png" alt="" width="52" height="52">
+      <div>
+        <div class="brand-name">klubnikaa.aktobe04</div>
+        <div class="tagline" data-t="tagline"></div>
+      </div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="kk">ҚАЗ</button>
+      <button data-lang="ru">РУС</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <main>
+    <h1 data-t="title"></h1>
+    <p class="pickup" id="pickup"></p>
+    <nav class="chips" id="cats"></nav>
+    <nav class="chips chips-sm" id="prices" hidden></nav>
+    <div class="hint-row">
+      <p class="hint" data-t="hint"></p>
+      <label class="sort"><span data-t="sortLabel"></span>
+        <select id="sort">
+          <option value="asc" data-t="sortAsc"></option>
+          <option value="desc" data-t="sortDesc"></option>
+          <option value="num" data-t="sortNum"></option>
+        </select>
+      </label>
+    </div>
+    <section class="grid" id="grid"><p class="muted" data-t="loading"></p></section>
+  </main>
+
+  <footer class="foot">
+    <a id="waLink" target="_blank" rel="noopener">WhatsApp · +7 702 401 5182</a>
+    <div>klubnikaa.aktobe04 · <span id="city"></span></div>
+  </footer>
+
+  <!-- floating order bar -->
+  <button id="cartBar" class="cartbar" hidden>
+    <span id="cartBarText"></span>
+    <span class="cartbar-cta" id="cartBarCta"></span>
+  </button>
+
+  <!-- order sheet -->
+  <dialog id="cart" class="sheet">
+    <form method="dialog" class="sheet-inner" id="cartForm">
+      <div class="sheet-head">
+        <h2 data-t="cartTitle"></h2>
+        <button class="x" value="close" aria-label="close">×</button>
+      </div>
+      <ul id="cartList" class="cart-list"></ul>
+      <div id="cartTotal" class="cart-total"></div>
+      <div class="method" role="radiogroup">
+        <button type="button" data-m="delivery" class="on" data-t="delivery"></button>
+        <button type="button" data-m="pickup" data-t="pickupOpt"></button>
+      </div>
+      <label id="addrWrap"><span data-t="address"></span><input type="text" id="fAddress" autocomplete="street-address"></label>
+      <p id="deliveryNote" class="small-note" data-t="deliveryNote"></p>
+      <div class="field">
+        <span class="field-label" id="whenLabel"></span>
+        <div class="method" role="radiogroup">
+          <button type="button" data-w="now" class="on" data-t="whenNow"></button>
+          <button type="button" data-w="later" data-t="whenLater"></button>
+        </div>
+      </div>
+      <p id="nowNote" class="small-note" data-t="nowNote"></p>
+      <div class="two-col" id="laterWrap" hidden>
+        <label><span data-t="dateOnly"></span><input type="date" id="fDate"></label>
+        <label><span data-t="time"></span><input type="time" id="fTime" step="900"></label>
+      </div>
+      <label><span data-t="name"></span><input type="text" id="fName" autocomplete="name"></label>
+      <label><span data-t="comment"></span><textarea id="fComment" rows="2"></textarea></label>
+      <button type="button" id="sendWa" class="btn btn-wa"></button>
+    </form>
+  </dialog>
+
+  <!-- photo viewer -->
+  <dialog id="viewer" class="viewer">
+    <img id="viewerImg" alt="">
+    <div class="viewer-cap" id="viewerCap"></div>
+  </dialog>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

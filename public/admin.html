@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Admin · klubnikaa.aktobe04</title>
+  <link rel="icon" href="/img/icon-192.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="/img/logo.png" alt="" width="44" height="44">
+      <div>
+        <div class="brand-name">klubnikaa.aktobe04</div>
+        <div class="tagline" data-t="adminTitle"></div>
+      </div>
+    </div>
+    <div class="lang" role="group">
+      <button data-lang="kk">ҚАЗ</button>
+      <button data-lang="ru">РУС</button>
+    </div>
+  </header>
+
+  <!-- login -->
+  <section id="loginView" class="login">
+    <form id="loginForm">
+      <h1 data-t="adminTitle"></h1>
+      <label><span data-t="password"></span>
+        <input type="password" id="pw" autocomplete="current-password" required>
+      </label>
+      <button class="btn" data-t="login"></button>
+      <p id="loginErr" class="err" hidden></p>
+    </form>
+  </section>
+
+  <!-- editor -->
+  <main id="editView" hidden>
+    <div class="admin-actions">
+      <a href="/" target="_blank" class="link" data-t="view"></a>
+      <button id="logout" class="link" data-t="logout"></button>
+    </div>
+
+    <details class="box" id="shopBox">
+      <summary data-t="shopInfo"></summary>
+      <div class="two">
+        <label><span><span data-t="notice"></span> · ҚАЗ</span><textarea id="notice_kk" rows="2"></textarea></label>
+        <label><span><span data-t="notice"></span> · РУС</span><textarea id="notice_ru" rows="2"></textarea></label>
+        <label><span><span data-t="pickup"></span> · ҚАЗ</span><textarea id="pickup_kk" rows="2"></textarea></label>
+        <label><span><span data-t="pickup"></span> · РУС</span><textarea id="pickup_ru" rows="2"></textarea></label>
+      </div>
+    </details>
+
+    <div class="rows" id="rows"></div>
+  </main>
+
+  <div class="savebar" id="saveBar" hidden>
+    <span id="saveMsg"></span>
+    <button class="btn" id="saveBtn" data-t="save"></button>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
