@@ -72,7 +72,7 @@ function render() {
   document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t()[el.dataset.t]));
   document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   $("#city").textContent = SHOP.city[lang];
-  const lo = lastOrder();
+  const lo = SHOP.trackOrders ? lastOrder() : null;
   $("#myOrder").hidden = !lo;
   if (lo) { $("#myOrder").href = `/o/${lo}`; $("#myOrder").textContent = `${t().myOrder} →`; }
   $("#waLink").href = `https://wa.me/${SHOP.whatsapp}`;
@@ -174,7 +174,7 @@ function renderCart() {
   $("#cartBar").hidden = n === 0;
   $("#cartBarText").textContent = t().cartBar(n);
   $("#cartBarCta").textContent = t().openCart + " →";
-  $("#sendWa").textContent = t().placeOrder;
+  $("#sendWa").textContent = SHOP.trackOrders ? t().placeOrder : t().send;
   document.querySelectorAll("[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === method));
   $("#addrWrap").hidden = method !== "delivery";
   $("#deliveryNote").hidden = method !== "delivery";
@@ -228,7 +228,7 @@ function buildMessage(items, orderId) {
   const tot = totals(items);
   if (tot.sum) lines.push(`${L.msgTotal}: ${fmtPrice(tot.sum)}${tot.partial ? ` (${L.totalPartial})` : ""}`);
   const d = $("#fDate").value, tm = $("#fTime").value, nm = $("#fName").value.trim(), c = $("#fComment").value.trim();
-  lines.push(`${L.msgMethod}: ${method === "delivery" ? `${L.delivery} (${L.free})` : L.pickupOpt}`);
+  lines.push(`${L.msgMethod}: ${method === "delivery" ? L.delivery : L.pickupOpt}`);
   if (method === "delivery") lines.push(`${L.msgAddress}: ${$("#fAddress").value.trim()}`);
   const whenText = when === "now" ? L.nowMsg
     : [d ? d.split("-").reverse().join(".") : "", tm].filter(Boolean).join(", ");
@@ -254,6 +254,16 @@ async function placeOrder() {
   if (!items.length) return;
   const addr = $("#fAddress").value.trim();
   if (method === "delivery" && !addr) { $("#fAddress").focus(); $("#fAddress").classList.add("need"); return; }
+
+  if (!SHOP.trackOrders) {
+    // simple mode: open the WhatsApp chat with the order text
+    window.open(buildMessage(items, null), "_blank");
+    cart = {};
+    saveCart();
+    $("#cart").close();
+    render();
+    return;
+  }
 
   const btn = $("#sendWa");
   btn.disabled = true;

@@ -1,11 +1,11 @@
-import { T, getLang, setLang, fmtPrice, ORDER_FLOW, orderStatusLabel, fmtDateTime } from "/js/i18n.js";
+import { T, SHOP, getLang, setLang, fmtPrice, ORDER_FLOW, orderStatusLabel, fmtDateTime } from "/js/i18n.js";
 
 let lang = getLang();
 let password = "";
 let products = [];   // working copy
 let original = "";   // JSON snapshot of last saved state
 let orders = [];
-let tab = "orders";
+let tab = SHOP.trackOrders ? "orders" : "products";
 let orderFilter = "active";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const FINISHED = ["done", "cancelled"];
@@ -60,8 +60,9 @@ async function login(e) {
     $("#loginView").hidden = true;
     $("#editView").hidden = false;
     applyData(data);
+    if (!SHOP.trackOrders) document.querySelector('[data-tab="orders"]').hidden = true;
     showTab(tab);
-    loadOrders();
+    if (SHOP.trackOrders) loadOrders();
   } catch (err) {
     password = "";
     try { sessionStorage.removeItem("adminpw"); } catch {}
@@ -330,7 +331,7 @@ async function updateOrder(id, patch) {
 
 document.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { orderFilter = b.dataset.f; renderOrders(); }));
 $("#refreshOrders").onclick = loadOrders;
-setInterval(() => { if (password && tab === "orders" && !document.hidden) loadOrders(); }, 30000);
+setInterval(() => { if (SHOP.trackOrders && password && tab === "orders" && !document.hidden) loadOrders(); }, 30000);
 
 renderStatic();
 if (password) login();

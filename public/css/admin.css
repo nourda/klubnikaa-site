@@ -94,3 +94,5 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #e9b8a8; border-c
 .seg-mini button.on { background: var(--choc); color: #fff; }
 .oaddr { margin-top: 8px; }
 .osave { margin-top: 10px; align-self: flex-start; }
+
+.tabs:has(> [data-tab="orders"][hidden]) { grid-template-columns: 1fr 1fr; }

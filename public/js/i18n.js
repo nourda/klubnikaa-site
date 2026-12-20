@@ -2,6 +2,9 @@ export const SHOP = {
   name: "klubnikaa.aktobe04",
   instagram: "https://www.instagram.com/klubnikaa.aktobe04/",
   whatsapp: "77024015182", // +7 702 401 5182, digits only for wa.me
+  // Order tracking (orders saved on the site, /o/:id pages, admin Orders tab).
+  // false = the order button just opens WhatsApp with the order text.
+  trackOrders: false,
   city: { kk: "Ақтөбе", ru: "Актобе" },
 };
 
@@ -11,7 +14,7 @@ export const T = {
     writeWa: "WhatsApp-қа жазу",
     title: "Біздің жиынтықтарымыз",
     hint: "Үлкейту үшін фотоны басыңыз. Ұнаған жиынтықтарды таңдап, тапсырысты WhatsApp-қа жіберіңіз.",
-    pickupDefault: "Ақтөбе бойынша тегін жеткізу немесе өзі алып кету.",
+    pickupDefault: "Ақтөбе бойынша жеткізу немесе өзі алып кету.",
     delivery: "Жеткізу",
     freeDelivery: "Тегін жеткізу",
     free: "тегін",
@@ -29,7 +32,7 @@ export const T = {
     sortAsc: "Арзанынан бастап",
     sortDesc: "Қымбатынан бастап",
     sortNum: "Нөмірі бойынша",
-    deliveryNote: "Ақтөбе бойынша жеткізу тегін 🎁",
+    deliveryNote: "Жеткізу құны мекенжайға байланысты, WhatsApp-та нақтыланады.",
     msgMethod: "Алу тәсілі",
     msgAddress: "Мекенжай",
     all: "Барлығы",
@@ -134,7 +137,7 @@ export const T = {
     writeWa: "Написать в WhatsApp",
     title: "Наши наборы",
     hint: "Нажмите на фото, чтобы увеличить. Выберите понравившиеся наборы и отправьте заказ в WhatsApp.",
-    pickupDefault: "Бесплатная доставка по Актобе или самовывоз.",
+    pickupDefault: "Доставка по Актобе или самовывоз.",
     delivery: "Доставка",
     freeDelivery: "Бесплатная доставка",
     free: "бесплатно",
@@ -152,7 +155,7 @@ export const T = {
     sortAsc: "Сначала дешевле",
     sortDesc: "Сначала дороже",
     sortNum: "По номеру",
-    deliveryNote: "Доставка по Актобе бесплатная 🎁",
+    deliveryNote: "Стоимость доставки зависит от адреса, уточним в WhatsApp.",
     msgMethod: "Способ получения",
     msgAddress: "Адрес",
     all: "Все",
