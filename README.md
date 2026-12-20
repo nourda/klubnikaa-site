@@ -3,7 +3,8 @@
 Product catalogue for chocolate-dipped strawberries, with a password-protected admin page.
 
 - **Public site** `/` — Kazakh by default, РУС switch. Clients pick sets and send one WhatsApp message to +7 702 401 5182.
-- **Order tracking** — every order gets a code (e.g. `7KQ2MX9P`) and the WhatsApp message carries a link `/o/7KQ2MX9P` where the client sees its progress (auto-refreshes).
+- **Delivery fee by road distance** — in the order form the client marks their home on a map (or taps "my location"); the site gets the driving distance from the shop and shows the fee. The WhatsApp message carries a 2GIS link to the point, the distance and the fee. Rates and the shop point are set in **/admin → Баптаулар**; until "show the fee" is ticked the site only shows the distance and says the price is confirmed in WhatsApp.
+- **Order tracking** (switched off: `trackOrders: false` in `public/js/i18n.js`; the order button just opens WhatsApp) — every order gets a code (e.g. `7KQ2MX9P`) and the WhatsApp message carries a link `/o/7KQ2MX9P` where the client sees its progress (auto-refreshes).
 - **Admin** `/admin`, three tabs:
   - **Тапсырыстар** — all orders; tap a checkpoint (Қабылданды → Дайындалуда → Дайын → Жолда / Алып кетуге дайын → Жеткізілді / Берілді, or Бас тарту) and optionally leave a note the client sees.
   - **Өнімдер** — price, strawberry count and status (Бар / Алдын ала тапсырыспен / Қазір жоқ / Жасырын) for every product. The catalogue can be sorted by price, so new prices re-order it automatically.
@@ -20,7 +21,8 @@ Product catalogue for chocolate-dipped strawberries, with a password-protected a
    - Key: `ADMIN_PASSWORD`
    - Value: a strong password for your sister (10+ characters)
    - Then **Deploys → Trigger deploy → Deploy project** so the password takes effect.
-5. **Pick the address.** **Project configuration → Change project name** → e.g. `klubnikaa-aktobe04` gives `https://klubnikaa-aktobe04.netlify.app`.
+5. **(Recommended) Free route key.** Sign up at openrouteservice.org → Dashboard → create a *Standard* (free) token. In Netlify add the variable `ORS_API_KEY` with that token and redeploy. Without it the site uses the public OSRM demo server, which works but has no guarantees.
+6. **Pick the address.** **Project configuration → Change project name** → e.g. `klubnikaa-aktobe04` gives `https://klubnikaa-aktobe04.netlify.app`.
 
 Every later change pushed to GitHub redeploys automatically. Prices/statuses set in `/admin` are stored in Netlify Blobs and survive redeploys.
 
@@ -41,6 +43,9 @@ netlify/functions/catalog.mjs   GET  /api/catalog  (public)
 netlify/functions/admin.mjs     POST /api/admin    (password-protected: products, settings, orders, photo upload)
 netlify/functions/orders.mjs    POST /api/orders, GET /api/orders/:id   (place + track orders)
 netlify/functions/media.mjs     GET  /api/media/:id                    (uploaded pop-up photos)
+netlify/functions/route.mjs     GET  /api/route?lat=&lng=              (road distance + delivery fee)
+public/js/fee.js                fee formula (shared by server and admin)
+public/js/map.js                map pin picker (Leaflet + OpenStreetMap)
 netlify/lib/shared.mjs          merges defaults with saved edits (Netlify Blobs)
 public/products.js              the 32 products (starting values)
 public/index.html, js/app.js    catalogue

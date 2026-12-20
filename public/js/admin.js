@@ -1,3 +1,5 @@
+import { DEFAULT_SHOP, DEFAULT_RULE, computeFee, cleanRule, mapLink } from "/js/fee.js";
+import { pickPoint } from "/js/map.js";
 import { T, SHOP, getLang, setLang, fmtPrice, ORDER_FLOW, orderStatusLabel, fmtDateTime } from "/js/i18n.js";
 
 let lang = getLang();
@@ -11,6 +13,8 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const FINISHED = ["done", "cancelled"];
 const PP_TEXT = ["title_kk", "title_ru", "text_kk", "text_ru"];
 let popup = { enabled: false, image: "" };
+const DL = ["base", "includedKm", "perKm", "maxKm", "roundTo"];
+let shop = null; // saved shop point, null = default
 const SETTINGS = ["notice_kk", "notice_ru", "pickup_kk", "pickup_ru"];
 const STATUSES = ["available", "preorder", "out", "hidden"];
 
@@ -35,6 +39,8 @@ function snapshot() {
     p: products.map(({ id, price, count, status }) => ({ id, price, count, status })),
     s: SETTINGS.map((k) => $("#" + k).value),
     pp: { enabled: $("#pp_enabled").checked, image: popup.image, ...Object.fromEntries(PP_TEXT.map((k) => [k, $("#pp_" + k).value])) },
+    dl: readRule(),
+    shop,
   });
 }
 
@@ -45,6 +51,11 @@ function applyData(data) {
   $("#pp_enabled").checked = !!popup.enabled;
   for (const k of PP_TEXT) $("#pp_" + k).value = popup[k] || "";
   renderPhoto();
+  const rule = { ...DEFAULT_RULE, ...(data.settings?.delivery || {}) };
+  $("#dl_enabled").checked = !!rule.enabled;
+  for (const k of DL) $("#dl_" + k).value = rule[k] || "";
+  shop = data.settings?.shop || null;
+  renderDelivery();
   renderRows();
   original = snapshot();
   updateDirty();
@@ -127,6 +138,8 @@ async function save() {
   try {
     const settings = Object.fromEntries(SETTINGS.map((k) => [k, $("#" + k).value]));
     settings.popup = JSON.parse(snapshot()).pp;
+    settings.delivery = readRule();
+    settings.shop = shop;
     const data = await api({
       action: "save",
       products: products.map(({ id, price, count, status }) => ({ id, price, count, status })),
@@ -152,11 +165,44 @@ document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => {
   lang = b.dataset.lang; setLang(lang); renderStatic();
   if (products.length) { const keep = original; renderRows(); original = keep; updateDirty(); }
   if (orders.length || password) renderOrders();
+  if (password) renderDelivery();
 }));
 $("#loginForm").onsubmit = login;
 $("#saveBtn").onclick = save;
 SETTINGS.forEach((k) => ($("#" + k).oninput = updateDirty));
 PP_TEXT.forEach((k) => ($("#pp_" + k).oninput = updateDirty));
+
+// ---------------- delivery rates + shop point ----------------
+function readRule() {
+  return cleanRule({ enabled: $("#dl_enabled").checked, ...Object.fromEntries(DL.map((k) => [k, $("#dl_" + k).value])) });
+}
+function renderDelivery() {
+  const L = t();
+  const r = readRule();
+  const ex = [2, 5, 10, 15].map((km) => {
+    const { fee, overMax } = computeFee(km, { ...r, enabled: true });
+    return `${km} км → ${overMax ? L.feeAgree : fmtPrice(fee)}`;
+  });
+  $("#feeExample").textContent = `${L.feeExample}: ${ex.join(" · ")}${r.enabled ? "" : ` (${L.feeOff})`}`;
+  const p = shop || DEFAULT_SHOP;
+  $("#shopCoords").textContent = shop ? `${p.lat}, ${p.lng}` : `${p.lat}, ${p.lng} — ${L.shopDefault}`;
+  $("#shopView").href = mapLink(p);
+}
+["dl_enabled", ...DL.map((k) => "dl_" + k)].forEach((id) => {
+  $("#" + id).addEventListener("input", () => { renderDelivery(); updateDirty(); });
+  $("#" + id).addEventListener("change", () => { renderDelivery(); updateDirty(); });
+});
+$("#shopPick").onclick = async () => {
+  const L = t();
+  const p = await pickPoint({
+    start: shop || DEFAULT_SHOP,
+    labels: { hint: L.shopPointHint, myLocation: L.myLocation, confirm: L.save, geoError: L.geoError, mapError: L.error },
+  });
+  if (!p) return;
+  shop = p;
+  renderDelivery();
+  updateDirty();
+};
 $("#pp_enabled").onchange = updateDirty;
 
 // ---------------- pop-up photo ----------------

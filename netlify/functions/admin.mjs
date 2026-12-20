@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { cleanRule, cleanPoint } from "../../public/js/fee.js";
 import { store, loadCatalog, DEFAULTS, STATUSES, ORDER_STATUSES, ORDER_FLOW, listOrders, getOrder, orderKey, clean, newOrderId } from "../lib/shared.mjs";
 
 // Admin API: POST /api/admin
@@ -83,6 +84,8 @@ export default async (req) => {
       pickup_kk: cleanText(s.pickup_kk),
       pickup_ru: cleanText(s.pickup_ru),
       popup,
+      delivery: cleanRule(s.delivery),
+      shop: cleanPoint(s.shop),
     };
     await Promise.all([st.setJSON("overrides", overrides), st.setJSON("settings", settings)]);
     return Response.json({ ok: true, ...(await loadCatalog()) });

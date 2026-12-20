@@ -1,5 +1,7 @@
 import DEFAULTS from "/products.js";
 import { T, SHOP, getLang, setLang, fmtPrice } from "/js/i18n.js";
+import { DEFAULT_SHOP, mapLink } from "/js/fee.js";
+import { pickPoint } from "/js/map.js";
 
 let lang = getLang();
 let products = [];
@@ -9,6 +11,8 @@ let priceBand = "all";
 let cart = loadCart(); // { id: qty }
 let method = "delivery"; // "delivery" | "pickup"
 let when = "now";        // "now" | "later"
+let point = null;        // client's delivery pin {lat, lng}
+let route = null;        // {km, min, fee, overMax} | {loading:true} | {error:true}
 let sortMode = "num";    // "num" | "asc" | "desc"
 
 const $ = (s) => document.querySelector(s);
@@ -177,7 +181,8 @@ function renderCart() {
   $("#sendWa").textContent = SHOP.trackOrders ? t().placeOrder : t().send;
   document.querySelectorAll("[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === method));
   $("#addrWrap").hidden = method !== "delivery";
-  $("#deliveryNote").hidden = method !== "delivery";
+  $("#pointWrap").hidden = method !== "delivery";
+  renderRoute();
   $("#whenLabel").textContent = method === "delivery" ? t().timeDelivery : t().timePickup;
   document.querySelectorAll("[data-w]").forEach((b) => b.classList.toggle("on", b.dataset.w === when));
   $("#laterWrap").hidden = when !== "later";
@@ -206,9 +211,54 @@ function renderCart() {
     ul.append(li);
   }
   const tot = totals(items);
-  $("#cartTotal").innerHTML = tot.sum
-    ? `${t().total}: <b>${fmtPrice(tot.sum)}</b>${tot.partial ? ` <small>(${t().totalPartial})</small>` : ""}`
+  const fee = deliveryFee();
+  $("#cartTotal").innerHTML = tot.sum || fee
+    ? `${fee ? `<div class="muted">${t().deliveryFee}: ${fmtPrice(fee)}</div>` : ""}
+       ${t().total}: <b>${fmtPrice(tot.sum + fee)}</b>${tot.partial ? ` <small>(${t().totalPartial})</small>` : ""}`
     : "";
+}
+
+const deliveryFee = () => (method === "delivery" && route?.fee != null ? route.fee : 0);
+
+function renderRoute() {
+  const L = t();
+  $("#pickPoint").textContent = point ? `📍 ${L.changePoint}` : `📍 ${L.pickOnMap}`;
+  const box = $("#routeInfo");
+  let note = L.deliveryNote; // "price confirmed in WhatsApp"
+  if (!point || !route) {
+    box.hidden = true;
+  } else if (route.loading) {
+    box.hidden = false; box.textContent = L.routeCalc;
+  } else if (route.error) {
+    box.hidden = false; box.textContent = L.routeErr;
+  } else {
+    box.hidden = false;
+    box.innerHTML = `${L.routeInfo(route.km, route.min)}${
+      route.fee != null ? `<br><b>${L.deliveryFee}: ${fmtPrice(route.fee)}</b>`
+      : route.overMax ? `<br><b>${L.deliveryFee}: ${L.feeAgree}</b>` : ""}`;
+    if (route.fee != null || route.overMax) note = "";
+  }
+  $("#deliveryNote").textContent = note;
+  $("#deliveryNote").hidden = method !== "delivery" || !note;
+}
+
+async function choosePoint() {
+  const L = t();
+  const p = await pickPoint({
+    start: point || settings.shop || DEFAULT_SHOP,
+    labels: { hint: L.mapHint, myLocation: L.myLocation, confirm: L.confirmPoint, geoError: L.geoError, mapError: L.routeErr },
+  });
+  if (!p) return;
+  point = p;
+  route = { loading: true };
+  renderCart();
+  try {
+    const r = await fetch(`/api/route?lat=${p.lat}&lng=${p.lng}`, { cache: "no-store" });
+    route = r.ok ? await r.json() : { error: true };
+  } catch {
+    route = { error: true };
+  }
+  renderCart();
 }
 
 function totals(items) {
@@ -226,10 +276,17 @@ function buildMessage(items, orderId) {
     lines.push(`• №${p.num} (${L.cat[p.category] || ""}) × ${qty}${p.price != null ? ` — ${fmtPrice(p.price * qty)}` : ""}`);
   }
   const tot = totals(items);
-  if (tot.sum) lines.push(`${L.msgTotal}: ${fmtPrice(tot.sum)}${tot.partial ? ` (${L.totalPartial})` : ""}`);
+  const fee = deliveryFee();
   const d = $("#fDate").value, tm = $("#fTime").value, nm = $("#fName").value.trim(), c = $("#fComment").value.trim();
   lines.push(`${L.msgMethod}: ${method === "delivery" ? L.delivery : L.pickupOpt}`);
-  if (method === "delivery") lines.push(`${L.msgAddress}: ${$("#fAddress").value.trim()}`);
+  if (method === "delivery") {
+    lines.push(`${L.msgAddress}: ${$("#fAddress").value.trim()}`);
+    if (point) lines.push(`${L.msgPoint}: ${mapLink(point)}`);
+    if (point && route?.km != null) lines.push(`${L.msgDistance}: ${route.km} км`);
+    if (route?.fee != null) lines.push(`${L.deliveryFee}: ${fmtPrice(route.fee)}`);
+    else if (route?.overMax) lines.push(`${L.deliveryFee}: ${L.feeAgree}`);
+  }
+  if (tot.sum) lines.push(`${L.msgTotal}${fee ? ` (${L.withDelivery})` : ""}: ${fmtPrice(tot.sum + fee)}${tot.partial ? ` (${L.totalPartial})` : ""}`);
   const whenText = when === "now" ? L.nowMsg
     : [d ? d.split("-").reverse().join(".") : "", tm].filter(Boolean).join(", ");
   if (whenText) lines.push(`${method === "delivery" ? L.timeDelivery : L.timePickup}: ${whenText}`);
@@ -277,6 +334,7 @@ async function placeOrder() {
         items: items.map(({ p, qty }) => ({ id: p.id, qty })),
         method,
         address: addr,
+        point,
         when: { asap: when === "now", date: $("#fDate").value, time: $("#fTime").value },
         name: $("#fName").value,
         comment: $("#fComment").value,
@@ -321,6 +379,7 @@ document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => {
 }));
 $("#cartBar").onclick = () => $("#cart").showModal();
 $("#sendWa").onclick = placeOrder;
+$("#pickPoint").onclick = choosePoint;
 $("#cart").addEventListener("close", () => { $("#cartForm").hidden = false; $("#donePanel").hidden = true; });
 document.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { method = b.dataset.m; renderCart(); }));
 document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { when = b.dataset.w; renderCart(); }));

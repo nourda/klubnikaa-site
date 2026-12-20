@@ -6,7 +6,7 @@
 Mimics the two Netlify functions (/api/catalog and /api/admin). Admin edits are
 saved to .local-data.json next to this file - they do NOT touch the live site.
 """
-import base64, http.server, json, os, re, secrets, socketserver, sys, time
+import base64, http.server, json, math, os, re, secrets, socketserver, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +36,61 @@ def load_saved():
         d = {}
     d.setdefault("overrides", {}); d.setdefault("settings", {}); d.setdefault("orders", {})
     return d
+
+
+DEFAULT_SHOP = {"lat": 50.3388, "lng": 57.2785}
+
+
+def clean_rule(v):
+    v = v or {}
+    def num(x, mx):
+        try:
+            n = float(x)
+            return min(n, mx) if n >= 0 else 0
+        except (TypeError, ValueError):
+            return 0
+    return {"enabled": v.get("enabled") is True, "base": round(num(v.get("base"), 1e6)),
+            "includedKm": num(v.get("includedKm"), 500), "perKm": round(num(v.get("perKm"), 1e5)),
+            "maxKm": num(v.get("maxKm"), 1000), "roundTo": round(num(v.get("roundTo"), 1e4))}
+
+
+def clean_point(v):
+    try:
+        lat, lng = float(v["lat"]), float(v["lng"])
+        if abs(lat) <= 90 and abs(lng) <= 180:
+            return {"lat": round(lat, 6), "lng": round(lng, 6)}
+    except Exception:
+        pass
+    return None
+
+
+def compute_fee(km, rule):
+    r = clean_rule(rule)
+    if not r["enabled"]:
+        return None, False
+    if r["maxKm"] > 0 and km > r["maxKm"]:
+        return None, True
+    fee = r["base"] + max(0, math.ceil(km - r["includedKm"] - 1e-9)) * r["perKm"]
+    if r["roundTo"] > 0:
+        fee = math.ceil(fee / r["roundTo"]) * r["roundTo"]
+    return fee, False
+
+
+def driving_route(a, b):
+    """Same services as netlify/functions/route.mjs (needs internet on this PC)."""
+    key = os.environ.get("ORS_API_KEY")
+    if key:
+        try:
+            u = f"https://api.openrouteservice.org/v2/directions/driving-car?start={a['lng']},{a['lat']}&end={b['lng']},{b['lat']}"
+            req = urllib.request.Request(u, headers={"Authorization": key, "Accept": "application/geo+json"})
+            sm = json.load(urllib.request.urlopen(req, timeout=8))["features"][0]["properties"]["summary"]
+            return sm["distance"], sm["duration"]
+        except Exception:
+            pass
+    u = f"https://router.project-osrm.org/route/v1/driving/{a['lng']},{a['lat']};{b['lng']},{b['lat']}?overview=false"
+    req = urllib.request.Request(u, headers={"User-Agent": "klubnikaa-aktobe04 local preview"})
+    rt = json.load(urllib.request.urlopen(req, timeout=8))["routes"][0]
+    return rt["distance"], rt["duration"]
 
 
 def write_saved(d):
@@ -106,6 +161,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/api/catalog":
             return self.send_json(catalog())
+        if path == "/api/route":
+            q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            to = clean_point({"lat": (q.get("lat") or [""])[0], "lng": (q.get("lng") or [""])[0]})
+            if not to:
+                return self.send_json({"error": "bad_point"}, 400)
+            st = load_saved()["settings"]
+            shop = clean_point(st.get("shop") or {}) or DEFAULT_SHOP
+            try:
+                m, sec = driving_route(shop, to)
+            except Exception:
+                return self.send_json({"error": "route_unavailable"}, 502)
+            km = round(m / 100) / 10
+            fee, over = compute_fee(km, st.get("delivery"))
+            return self.send_json({"km": km, "min": max(1, round(sec / 60)), "fee": fee, "overMax": over})
         m = re.fullmatch(r"/api/orders/([A-Za-z0-9]+)", path)
         if m:
             o = load_saved()["orders"].get(m.group(1).upper())
@@ -159,6 +228,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             pv = prev.pop("version", None)
             popup["version"] = pv if (pv and prev == popup) else now_iso()
             settings["popup"] = popup
+            settings["delivery"] = clean_rule(s.get("delivery"))
+            settings["shop"] = clean_point(s.get("shop") or {})
             d = load_saved(); d["overrides"] = ov; d["settings"] = settings; write_saved(d)
             return self.send_json({"ok": True, **catalog()})
         if body.get("action") == "upload_image":
