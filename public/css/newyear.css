@@ -1,0 +1,59 @@
+/* New Year look — active while <body> has .theme-newyear (switched on/off on /admin → Settings) */
+
+.theme-newyear {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, .9) 0 2px, transparent 3px) 0 0 / 120px 120px,
+    radial-gradient(circle at 70% 40%, rgba(255, 255, 255, .8) 0 1.5px, transparent 2.5px) 0 0 / 90px 90px,
+    linear-gradient(180deg, #f4ece6 0%, var(--bg) 320px);
+}
+
+/* fir garland with ornaments along the top (all screens) */
+.ny-garland, .ny-corner { display: none; }
+.theme-newyear .ny-garland {
+  display: block; height: 96px; margin-bottom: -14px; position: relative; z-index: 6; pointer-events: none;
+  background: url(/img/ny-garland.svg) repeat-x 50% 0 / auto 96px;
+}
+@media (min-width: 700px) { .theme-newyear .ny-garland { height: 118px; background-size: auto 118px; margin-bottom: -22px; } }
+
+/* big branches in the side margins (wide screens, where there is free space) */
+@media (min-width: 1240px) {
+  .theme-newyear .ny-corner {
+    display: block; position: fixed; top: 0; z-index: 4; pointer-events: none;
+    width: min(260px, calc((100vw - 1100px) / 2 + 30px)); aspect-ratio: 260 / 420;
+    background: url(/img/ny-corner.svg) no-repeat 0 0 / contain;
+  }
+  .theme-newyear .ny-corner.l { left: 0; }
+  .theme-newyear .ny-corner.r { right: 0; transform: scaleX(-1); }
+}
+
+/* holiday banner */
+.ny-banner { display: none; }
+.theme-newyear .ny-banner {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 1068px; margin: 6px auto 4px;
+  padding: 12px 16px; border: 0; border-radius: 16px; text-align: left; cursor: pointer;
+  color: #fff; background: linear-gradient(120deg, #1f5f3a 0%, #2e7d4f 55%, #a3141f 100%);
+  box-shadow: 0 6px 18px rgba(31, 95, 58, .25); position: relative; overflow: hidden;
+}
+.theme-newyear .ny-banner::after { /* soft snow sparkle */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background:
+    radial-gradient(circle, #fff 0 1.5px, transparent 2px) 10px 8px / 46px 38px,
+    radial-gradient(circle, #fff 0 1px, transparent 1.5px) 30px 22px / 60px 44px;
+}
+.ny-banner .ny-tree { font-size: 30px; line-height: 1; }
+.ny-banner b { display: block; font-family: "Lora", serif; font-size: 17px; }
+.ny-banner span { font-size: 12.5px; opacity: .92; }
+.ny-banner .ny-go { margin-left: auto; background: #fff; color: #a3141f; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 12.5px; white-space: nowrap; position: relative; z-index: 1; }
+
+/* title + accents */
+.theme-newyear h1::after {
+  width: 64px; height: 5px;
+  background: repeating-linear-gradient(-45deg, #c8202f 0 6px, #fff 6px 10px, #2e7d4f 10px 16px, #fff 16px 20px);
+}
+.theme-newyear .card { box-shadow: 0 1px 2px rgba(58,31,23,.06), 0 6px 18px rgba(31,95,58,.08); }
+.theme-newyear .chip.on { background: #1f5f3a; border-color: #1f5f3a; }
+.theme-newyear .card.ny-item .num { background: #1f5f3a; }
+.theme-newyear .card.ny-item .num::before { content: "🎄 "; }
+
+/* falling snow */
+#nySnow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }

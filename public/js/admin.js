@@ -41,6 +41,7 @@ function snapshot() {
     pp: { enabled: $("#pp_enabled").checked, image: popup.image, ...Object.fromEntries(PP_TEXT.map((k) => [k, $("#pp_" + k).value])) },
     dl: readRule(),
     shop,
+    ny: $("#ny_on").checked,
   });
 }
 
@@ -56,6 +57,7 @@ function applyData(data) {
   for (const k of DL) $("#dl_" + k).value = rule[k] || "";
   shop = data.settings?.shop || null;
   renderDelivery();
+  $("#ny_on").checked = typeof data.settings?.newYear === "boolean" ? data.settings.newYear : SHOP.newYearDefault;
   renderRows();
   original = snapshot();
   updateDirty();
@@ -140,6 +142,7 @@ async function save() {
     settings.popup = JSON.parse(snapshot()).pp;
     settings.delivery = readRule();
     settings.shop = shop;
+    settings.newYear = $("#ny_on").checked;
     const data = await api({
       action: "save",
       products: products.map(({ id, price, count, status }) => ({ id, price, count, status })),
@@ -204,6 +207,7 @@ $("#shopPick").onclick = async () => {
   updateDirty();
 };
 $("#pp_enabled").onchange = updateDirty;
+$("#ny_on").onchange = updateDirty;
 
 // ---------------- pop-up photo ----------------
 function renderPhoto() {

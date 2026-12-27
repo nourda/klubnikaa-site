@@ -230,6 +230,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             settings["popup"] = popup
             settings["delivery"] = clean_rule(s.get("delivery"))
             settings["shop"] = clean_point(s.get("shop") or {})
+            settings["newYear"] = s.get("newYear") is True
             d = load_saved(); d["overrides"] = ov; d["settings"] = settings; write_saved(d)
             return self.send_json({"ok": True, **catalog()})
         if body.get("action") == "upload_image":

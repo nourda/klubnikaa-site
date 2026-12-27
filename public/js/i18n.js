@@ -5,6 +5,10 @@ export const SHOP = {
   // Order tracking (orders saved on the site, /o/:id pages, admin Orders tab).
   // false = the order button just opens WhatsApp with the order text.
   trackOrders: false,
+  // Seasonal category shown first (chips and catalogue). "" = no pinning.
+  pinnedCategory: "mandarin",
+  // New Year look (snow, fir branches, banner) until switched off on /admin → Settings.
+  newYearDefault: true,
   city: { kk: "Ақтөбе", ru: "Актобе" },
 };
 
@@ -12,6 +16,10 @@ export const T = {
   kk: {
     tagline: "Шоколадтағы құлпынай · үйде, сүйіспеншілікпен",
     writeWa: "WhatsApp-қа жазу",
+    nyTitle: "Жаңа жылыңызбен!",
+    nySub: "Жаңа жылдық жиынтықтарға тапсырыс қабылдаймыз",
+    nyGo: "Қарау →",
+    newYearOn: "Жаңа жылдық безендіру (қар, шырша бұтақтары, баннер)",
     title: "Біздің жиынтықтарымыз",
     hint: "Үлкейту үшін фотоны басыңыз. Ұнаған жиынтықтарды таңдап, тапсырысты WhatsApp-қа жіберіңіз.",
     pickupDefault: "Ақтөбе бойынша жеткізу немесе өзі алып кету.",
@@ -51,6 +59,7 @@ export const T = {
     msgAddress: "Мекенжай",
     all: "Барлығы",
     cat: {
+      mandarin: "🎄 Жаңа жылдық",
       box: "Қораптар",
       heart: "Жүрек",
       bow: "Бантикті қорап",
@@ -58,7 +67,6 @@ export const T = {
       long: "Ұзын қорап",
       set: "Ерекше жиынтық",
       cake: "Құлпынай торты",
-      mandarin: "Мандариндер",
     },
     status: { available: "Бар", preorder: "Алдын ала тапсырыспен", out: "Қазір жоқ", hidden: "Жасырын" },
     priceOnRequest: "Бағасы сұраныс бойынша",
@@ -164,6 +172,10 @@ export const T = {
   ru: {
     tagline: "Клубника в шоколаде · домашнее, с любовью",
     writeWa: "Написать в WhatsApp",
+    nyTitle: "С наступающим Новым годом!",
+    nySub: "Принимаем заказы на новогодние наборы",
+    nyGo: "Смотреть →",
+    newYearOn: "Новогоднее оформление (снег, еловые ветки, баннер)",
     title: "Наши наборы",
     hint: "Нажмите на фото, чтобы увеличить. Выберите понравившиеся наборы и отправьте заказ в WhatsApp.",
     pickupDefault: "Доставка по Актобе или самовывоз.",
@@ -203,6 +215,7 @@ export const T = {
     msgAddress: "Адрес",
     all: "Все",
     cat: {
+      mandarin: "🎄 Новогодние",
       box: "Коробки",
       heart: "Сердце",
       bow: "Коробка с бантом",
@@ -210,7 +223,6 @@ export const T = {
       long: "Длинная коробка",
       set: "Особый набор",
       cake: "Клубничный торт",
-      mandarin: "Мандарины",
     },
     status: { available: "В наличии", preorder: "Под заказ", out: "Нет в наличии", hidden: "Скрыт" },
     priceOnRequest: "Цена по запросу",

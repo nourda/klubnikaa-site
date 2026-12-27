@@ -2,6 +2,7 @@ import DEFAULTS from "/products.js";
 import { T, SHOP, getLang, setLang, fmtPrice } from "/js/i18n.js";
 import { DEFAULT_SHOP, mapLink } from "/js/fee.js";
 import { pickPoint } from "/js/map.js";
+import { startSnow, stopSnow } from "/js/newyear.js";
 
 let lang = getLang();
 let products = [];
@@ -46,8 +47,16 @@ async function load() {
     const p = products.find((x) => x.id === id);
     if (!p || p.status === "out" || p.status === "hidden") delete cart[id];
   }
+  applyTheme();
   render();
   maybePromo();
+}
+
+const newYearOn = () => (typeof settings.newYear === "boolean" ? settings.newYear : SHOP.newYearDefault);
+function applyTheme() {
+  const on = newYearOn();
+  document.body.classList.toggle("theme-newyear", on);
+  if (on) startSnow(); else stopSnow();
 }
 
 function maybePromo() {
@@ -125,7 +134,8 @@ function renderGrid() {
   const list = visible().filter(
     (p) => (cat === "all" || p.category === cat) && (!band || (p.price != null && band.test(p.price)))
   );
-  const rank = (p) => (p.status === "out" ? 1 : 0); // out of stock goes last
+  // out of stock goes last; the seasonal category (SHOP.pinnedCategory) goes first
+  const rank = (p) => (p.status === "out" ? 2 : p.category === SHOP.pinnedCategory ? 0 : 1);
   list.sort((a, b) => {
     if (rank(a) !== rank(b)) return rank(a) - rank(b);
     if (sortMode !== "num") {
@@ -142,7 +152,7 @@ function renderGrid() {
     const off = p.status === "out";
     const inCart = !!cart[p.id];
     const card = document.createElement("article");
-    card.className = "card" + (off ? " is-off" : "");
+    card.className = "card" + (off ? " is-off" : "") + (p.category === SHOP.pinnedCategory ? " ny-item" : "");
     card.innerHTML = `
       <button class="ph" aria-label="photo">
         <img src="${p.image}" alt="№${p.num}" loading="lazy" decoding="async">
@@ -380,6 +390,10 @@ document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => {
 $("#cartBar").onclick = () => $("#cart").showModal();
 $("#sendWa").onclick = placeOrder;
 $("#pickPoint").onclick = choosePoint;
+$("#nyBanner").onclick = () => {
+  if (SHOP.pinnedCategory) { cat = SHOP.pinnedCategory; render(); }
+  $("#cats").scrollIntoView({ behavior: "smooth", block: "start" });
+};
 $("#cart").addEventListener("close", () => { $("#cartForm").hidden = false; $("#donePanel").hidden = true; });
 document.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { method = b.dataset.m; renderCart(); }));
 document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { when = b.dataset.w; renderCart(); }));

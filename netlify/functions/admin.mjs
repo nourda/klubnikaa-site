@@ -86,6 +86,7 @@ export default async (req) => {
       popup,
       delivery: cleanRule(s.delivery),
       shop: cleanPoint(s.shop),
+      newYear: s.newYear === true,
     };
     await Promise.all([st.setJSON("overrides", overrides), st.setJSON("settings", settings)]);
     return Response.json({ ok: true, ...(await loadCatalog()) });
