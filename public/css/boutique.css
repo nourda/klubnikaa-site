@@ -212,3 +212,7 @@ body { padding-bottom: 0; }
   font-family: var(--f-body); font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: .02em;
   color: #fff; padding: 4px 9px;
 }
+
+/* category / price bars scroll sideways only (no wobble up and down on phones) */
+.chips { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+#cats .chip.on::after { bottom: 0; }
