@@ -216,3 +216,58 @@ body { padding-bottom: 0; }
 /* category / price bars scroll sideways only (no wobble up and down on phones) */
 .chips { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 #cats .chip.on::after { bottom: 0; }
+
+/* ---------- section title: Prata, with a full-width divider ---------- */
+h1 {
+  font-family: "Prata", var(--f-display); font-style: normal; font-weight: 400;
+  font-size: clamp(30px, 7.4vw, 46px); line-height: 1.12; letter-spacing: -.01em; color: var(--choc);
+}
+h1::after, .theme-newyear h1::after {
+  width: 100%; height: 3px; margin-top: 14px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-2) 45%, rgba(232, 205, 134, 0));
+}
+.theme-newyear h1::after {
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, #c8202f 0 7px, #fff 7px 11px, #2e7d4f 11px 18px, #fff 18px 22px);
+  -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent);
+          mask-image: linear-gradient(90deg, #000 55%, transparent);
+}
+
+/* ---------- New Year banner: winter night card with a gold frame and a fir branch ---------- */
+.theme-newyear .ny-banner {
+  min-height: 98px; padding: 18px 18px 18px 92px; gap: 14px;
+  background:
+    radial-gradient(circle at 88% -30%, rgba(255, 214, 128, .35), transparent 45%),
+    radial-gradient(circle at 10% 120%, rgba(255, 214, 128, .18), transparent 40%),
+    linear-gradient(135deg, #0c3122 0%, #155639 55%, #0c3122 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 205, 134, .7), inset 0 0 0 5px #0f3a28, inset 0 0 0 6px rgba(232, 205, 134, .35),
+    0 14px 30px -12px rgba(12, 49, 34, .65);
+  overflow: hidden;
+}
+.theme-newyear .ny-banner::after {
+  opacity: .8;
+  background:
+    radial-gradient(circle, rgba(255, 232, 170, .95) 0 1.2px, transparent 1.8px) 14px 10px / 52px 40px,
+    radial-gradient(circle, rgba(255, 255, 255, .8) 0 1px, transparent 1.5px) 36px 26px / 70px 48px;
+}
+.theme-newyear .ny-banner::before {          /* fir branch with ornaments in the corner */
+  content: ""; position: absolute; left: -26px; top: -46px; width: 118px; height: 190px; pointer-events: none;
+  background: url(/img/ny-corner.svg) no-repeat 0 0 / contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
+}
+.ny-banner .ny-tree { display: none; }
+.ny-banner b {
+  font-family: "Prata", var(--f-display); font-weight: 400; font-size: 21px; line-height: 1.15;
+  color: #f6dc9a; text-shadow: 0 1px 0 rgba(0, 0, 0, .25); margin-bottom: 3px;
+}
+.ny-banner span { color: #e6f1ea; font-size: 12.5px; line-height: 1.4; }
+.ny-banner .ny-go {
+  background: linear-gradient(180deg, #f3d98f, #c9a24b); color: var(--choc); border-radius: 10px;
+  padding: 9px 14px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+}
+@media (min-width: 700px) {
+  .theme-newyear .ny-banner { padding-left: 120px; min-height: 104px; }
+  .theme-newyear .ny-banner::before { left: -18px; top: -52px; width: 140px; height: 226px; }
+  .ny-banner b { font-size: 24px; }
+}
