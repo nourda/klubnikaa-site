@@ -2,7 +2,7 @@ import DEFAULTS from "/products.js";
 import { T, SHOP, getLang, setLang, fmtPrice } from "/js/i18n.js";
 import { DEFAULT_SHOP, mapLink } from "/js/fee.js";
 import { pickPoint } from "/js/map.js";
-import { startSnow, stopSnow } from "/js/newyear.js";
+import { startSnow, stopSnow, startFx, stopFx } from "/js/newyear.js";
 
 let lang = getLang();
 let products = [];
@@ -56,7 +56,7 @@ const newYearOn = () => (typeof settings.newYear === "boolean" ? settings.newYea
 function applyTheme() {
   const on = newYearOn();
   document.body.classList.toggle("theme-newyear", on);
-  if (on) startSnow(); else stopSnow();
+  if (on) { startSnow(); startFx(); } else { stopSnow(); stopFx(); }
 }
 
 function maybePromo() {
