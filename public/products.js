@@ -288,5 +288,23 @@ export default [
     "price": null,
     "count": null,
     "status": "available"
+  },
+  {
+    "id": "p33",
+    "num": 33,
+    "image": "/img/products/p33.webp",
+    "category": "mandarin",
+    "price": 9500,
+    "count": null,
+    "status": "available"
+  },
+  {
+    "id": "p34",
+    "num": 34,
+    "image": "/img/products/p34.webp",
+    "category": "mandarin",
+    "price": 15000,
+    "count": null,
+    "status": "available"
   }
 ];

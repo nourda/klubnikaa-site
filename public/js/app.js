@@ -151,7 +151,7 @@ function renderGrid() {
       </button>
       <div class="info">
         <div class="price">${p.price != null ? fmtPrice(p.price) : `<span class="por">${t().priceOnRequest}</span>`}</div>
-        <div class="meta">${t().cat[p.category] || ""}${p.count ? ` · ${t().berries(p.count)}` : ""}</div>
+        <div class="meta">${t().cat[p.category] || ""}${p.count ? ` · ${t().pieces(p.count, p.category)}` : ""}</div>
         <button class="btn ${inCart ? "btn-chosen" : ""}" ${off ? "disabled" : ""}>
           ${off ? t().unavailable : inCart ? t().chosen : t().choose}
         </button>
@@ -369,7 +369,7 @@ function showDone(waUrl, orderId) {
 function openViewer(p) {
   $("#viewerImg").src = p.image;
   $("#viewerCap").textContent =
-    `№${p.num} · ${p.price != null ? fmtPrice(p.price) : t().priceOnRequest}` + (p.count ? ` · ${t().berries(p.count)}` : "");
+    `№${p.num} · ${p.price != null ? fmtPrice(p.price) : t().priceOnRequest}` + (p.count ? ` · ${t().pieces(p.count, p.category)}` : "");
   $("#viewer").showModal();
 }
 

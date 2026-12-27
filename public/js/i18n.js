@@ -58,11 +58,13 @@ export const T = {
       long: "Ұзын қорап",
       set: "Ерекше жиынтық",
       cake: "Құлпынай торты",
+      mandarin: "Мандарин жиынтығы",
     },
     status: { available: "Бар", preorder: "Алдын ала тапсырыспен", out: "Қазір жоқ", hidden: "Жасырын" },
     priceOnRequest: "Бағасы сұраныс бойынша",
     anyPrice: "Кез келген баға",
     berries: (n) => `${n} құлпынай`,
+    pieces: (n, cat) => (cat === "mandarin" ? `${n} мандарин` : `${n} құлпынай`),
     choose: "Таңдау",
     chosen: "Таңдалды ✓",
     unavailable: "Қазір жоқ",
@@ -208,6 +210,7 @@ export const T = {
       long: "Длинная коробка",
       set: "Особый набор",
       cake: "Клубничный торт",
+      mandarin: "Мандариновый набор",
     },
     status: { available: "В наличии", preorder: "Под заказ", out: "Нет в наличии", hidden: "Скрыт" },
     priceOnRequest: "Цена по запросу",
@@ -216,6 +219,13 @@ export const T = {
       const m10 = n % 10, m100 = n % 100;
       const w = m10 === 1 && m100 !== 11 ? "клубника"
         : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? "клубники" : "клубник";
+      return `${n} ${w}`;
+    },
+    pieces(n, cat) {
+      if (cat !== "mandarin") return this.berries(n);
+      const m10 = n % 10, m100 = n % 100;
+      const w = m10 === 1 && m100 !== 11 ? "мандарин"
+        : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? "мандарина" : "мандаринов";
       return `${n} ${w}`;
     },
     choose: "Выбрать",
