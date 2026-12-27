@@ -144,13 +144,15 @@ function fxTick() {
   ctx.shadowBlur = 0;
 }
 
-// Sleigh with three reindeer, facing right. Original drawing.
+// Sleigh with Ded Moroz, Akshakar and three reindeer, facing right. Original drawing.
 const SANTA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 130" aria-hidden="true">
   <defs>
     <linearGradient id="sR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0444a"/><stop offset=".6" stop-color="#c41a24"/><stop offset="1" stop-color="#7d0c13"/></linearGradient>
     <linearGradient id="sG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#e8b730"/><stop offset="1" stop-color="#a8770f"/></linearGradient>
     <linearGradient id="sB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b0743f"/><stop offset="1" stop-color="#6e4020"/></linearGradient>
     <linearGradient id="sSack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a35"/><stop offset="1" stop-color="#5a3518"/></linearGradient>
+    <radialGradient id="sAk" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#e3f3ff"/><stop offset=".55" stop-color="#7dbdf0"/><stop offset="1" stop-color="#2f6db3"/></radialGradient>
+    <linearGradient id="sHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b5"/><stop offset=".55" stop-color="#f0c95a"/><stop offset="1" stop-color="#c79a2a"/></linearGradient>
     <radialGradient id="sFace" cx="40%" cy="40%" r="70%"><stop offset="0" stop-color="#ffe3cf"/><stop offset="1" stop-color="#f0b994"/></radialGradient>
     <g id="deer">
       <!-- far legs (darker) -->
@@ -185,12 +187,33 @@ const SANTA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 130"
   <use href="#deer" x="310" y="6"/>
 
   <!-- sack with gifts -->
+  <g transform="translate(-10 2) scale(.92)">
   <path d="M18 64 Q12 40 30 30 Q44 24 52 38 Q58 52 52 66 Z" fill="url(#sSack)"/>
   <rect x="26" y="22" width="14" height="14" rx="2" fill="#2e7d4f" transform="rotate(-12 33 29)"/>
   <rect x="31.5" y="21" width="3" height="16" fill="url(#sG)" transform="rotate(-12 33 29)"/>
   <rect x="40" y="26" width="12" height="11" rx="2" fill="#e8b730" transform="rotate(10 46 31)"/>
   <rect x="44.5" y="25" width="3" height="13" fill="#c41a24" transform="rotate(10 46 31)"/>
+  </g>
 
+
+  <!-- Akshakar, sitting behind Ded Moroz -->
+  <g transform="translate(-6 0)">
+    <path d="M44 33 Q38 52 42 70" stroke="url(#sHair)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M38 44 Q42 47 45 44 M38 52 Q42 55 45 52 M39 60 Q43 63 46 60" stroke="#c79a2a" stroke-width="1" fill="none"/>
+    <path d="M38 70 L47 70 L45 76 L42 72 L39 77 Z" fill="#3a7cc4"/>
+    <ellipse cx="56" cy="56" rx="15" ry="16" fill="url(#sAk)"/>
+    <rect x="54" y="42" width="5" height="30" fill="#fff" opacity=".9"/>
+    <circle cx="57" cy="32" r="9.5" fill="url(#sFace)"/>
+    <path d="M48 31 Q57 22 66 31 Q61 27 57 28 Q53 27 48 31 Z" fill="url(#sHair)"/>
+    <circle cx="60" cy="31" r="1.3" fill="#24304a"/>
+    <circle cx="61" cy="35" r="2" fill="#ff8f9f" opacity=".6"/>
+    <path d="M57 37 Q60 39 62 37" stroke="#d9536a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M47 27 Q46 12 57 7 Q68 12 67 27 Z" fill="url(#sAk)"/>
+    <circle cx="57" cy="17" r="2.6" fill="#fff"/>
+    <rect x="45.5" y="24" width="23" height="6" rx="3" fill="#fff"/>
+    <path d="M68 50 Q76 44 80 38" stroke="url(#sAk)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="81" cy="36" r="3.4" fill="#fff"/>
+  </g>
   <!-- Santa -->
   <ellipse cx="80" cy="56" rx="19" ry="17" fill="url(#sR)"/>
   <rect x="62" y="58" width="36" height="5" rx="2" fill="#2b1a10"/>
@@ -204,9 +227,10 @@ const SANTA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 130"
   <circle cx="90" cy="30" r="2.2" fill="#e88a7a"/>
   <circle cx="86.5" cy="27" r="1.3" fill="#2b1a10"/>
   <circle cx="81" cy="31" r="2.2" fill="#f4a39a" opacity=".7"/>
-  <path d="M74 25 Q76 12 88 10 Q98 9 102 4 Q100 14 94 22 Z" fill="url(#sR)"/>
-  <rect x="72" y="20" width="25" height="7" rx="3.5" fill="#fff"/>
-  <circle cx="102" cy="5" r="4.5" fill="#fff"/>
+  <path d="M73 26 Q72 9 85 7 Q98 9 97 26 Z" fill="url(#sR)"/>
+  <path d="M85 12 L85 20 M81 16 L89 16 M82 13 L88 19 M88 13 L82 19" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="71" y="21" width="28" height="7" rx="3.5" fill="#fff"/>
+  
 
   <!-- sleigh -->
   <path d="M8 66 C8 92 28 102 56 102 L112 102 C126 102 132 92 126 76 L120 62 L58 62 C44 62 40 44 26 42 C14 40 6 52 8 66 Z" fill="url(#sR)"/>
@@ -248,7 +272,7 @@ function flySanta() {
 }
 
 function scheduleSanta(first) {
-  santaTimer = setTimeout(() => { flySanta(); scheduleSanta(false); }, first ? 3000 : 8000 + Math.random() * 7000);
+  santaTimer = setTimeout(() => { flySanta(); scheduleSanta(false); }, first ? 12000 : 30000 + Math.random() * 25000);
 }
 
 export function startFx() {

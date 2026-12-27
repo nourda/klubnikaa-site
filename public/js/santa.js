@@ -1,11 +1,13 @@
-// Foreground Ded Moroz: every 12-18 s he shows up somewhere and does something.
-// Scenes (random, never the same twice in a row, random sides/positions/facing):
-//   run off · lean in from a side · hang from the top · rise from the bottom ·
-//   eat a chocolate strawberry · put strawberries in his sack · staff snow magic.
-// Original drawing with moving parts. Clicks pass through him.
+// Foreground Ded Moroz and Akshakar. Every 12-18 s one or both of them show up.
+// Solo scenes: run off · lean in from a side · hang from the top · rise from the bottom ·
+//   eat a chocolate strawberry · fill the sack (Ded Moroz) · snow magic (staff / wand).
+// Together: walk across · peek from both sides · hang side by side · eat strawberries ·
+//   fill the sack together · dance.
+// Random order (never one of the last two again), random sides, positions, facing, timing.
+// Original drawings with moving parts. Clicks pass through them.
 import { getLang } from "/js/i18n.js";
 
-const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 320" aria-hidden="true">
+const SVG = { m: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 320" aria-hidden="true">
   <defs>
     <radialGradient id="fCoat" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#cf1d2a"/><stop offset="1" stop-color="#860d17"/></radialGradient>
     <linearGradient id="fSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0404a"/><stop offset="1" stop-color="#a3141f"/></linearGradient>
@@ -105,7 +107,123 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 320" aria-
     </g>
     <circle cx="140" cy="140" r="10" fill="url(#fMitt)"/>
     <ellipse cx="133" cy="137" rx="4.5" ry="6" fill="url(#fMitt)" transform="rotate(40 133 137)"/>
-  </g></svg>`;
+  </g></svg>`, a: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 320" aria-hidden="true">
+  <defs>
+    <radialGradient id="fCoat" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#cf1d2a"/><stop offset="1" stop-color="#860d17"/></radialGradient>
+    <linearGradient id="fSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0404a"/><stop offset="1" stop-color="#a3141f"/></linearGradient>
+    <linearGradient id="fFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde4ec"/></linearGradient>
+    <radialGradient id="fSkin" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#ffe6d4"/><stop offset="1" stop-color="#f2b996"/></radialGradient>
+    <radialGradient id="fNose" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#ffb3a3"/><stop offset="1" stop-color="#e0705f"/></radialGradient>
+    <linearGradient id="fBoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c1620"/><stop offset="1" stop-color="#4e0a10"/></linearGradient>
+    <linearGradient id="fGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#e3b12c"/><stop offset="1" stop-color="#9c6d0e"/></linearGradient>
+    <linearGradient id="fSilver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa6b4"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#8592a1"/></linearGradient>
+    <radialGradient id="fMitt" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6a6f"/><stop offset="1" stop-color="#a3141f"/></radialGradient>
+    <radialGradient id="fGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".4" stop-color="#bfe6ff" stop-opacity=".6"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bRed" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".6" stop-color="#d81e2c"/><stop offset="1" stop-color="#8a0d16"/></radialGradient>
+    <linearGradient id="bChoc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4a2b"/><stop offset=".5" stop-color="#4a2a17"/><stop offset="1" stop-color="#2a170c"/></linearGradient>
+    <clipPath id="bClip"><path d="M0 -19 C17 -19 22 -4 17 9 C13 21 5 28 0 30 C-5 28 -13 21 -17 9 C-22 -4 -17 -19 0 -19 Z"/></clipPath>
+    <mask id="bBite2" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80">
+      <rect x="-40" y="-40" width="80" height="80" fill="#fff"/>
+      <circle cx="-9" cy="26" r="12" fill="#000"/><circle cx="2" cy="31" r="12" fill="#000"/><circle cx="9" cy="24" r="10" fill="#000"/><circle cx="-2" cy="19" r="10" fill="#000"/>
+    </mask>
+    <mask id="bBite" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80">
+      <rect x="-40" y="-40" width="80" height="80" fill="#fff"/>
+      <circle cx="-9" cy="26" r="9" fill="#000"/><circle cx="2" cy="31" r="9" fill="#000"/><circle cx="9" cy="24" r="7" fill="#000"/><circle cx="-2" cy="19" r="7" fill="#000"/>
+    </mask>
+    <clipPath id="fCoatClip"><path d="M58 152 C44 200 42 258 52 284 L168 284 C178 258 176 200 162 152 C150 126 70 126 58 152 Z"/></clipPath>
+  
+  
+    <radialGradient id="aCoat" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#e3f3ff"/><stop offset=".5" stop-color="#7dbdf0"/><stop offset="1" stop-color="#2f6db3"/></radialGradient>
+    <linearGradient id="aSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9d6f7"/><stop offset="1" stop-color="#3a7cc4"/></linearGradient>
+    <radialGradient id="aMitt" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9cc6ec"/></radialGradient>
+    <linearGradient id="aBoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f3ff"/><stop offset="1" stop-color="#7aa9d6"/></linearGradient>
+    <linearGradient id="aHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b5"/><stop offset=".55" stop-color="#f0c95a"/><stop offset="1" stop-color="#c79a2a"/></linearGradient>
+    <clipPath id="aCoatClip"><path d="M70 152 C56 200 48 258 54 284 L166 284 C172 258 164 200 150 152 C142 130 78 130 70 152 Z"/></clipPath>
+  </defs>
+  <g class="sf-leg sf-legL" style="transform-box: view-box; transform-origin: 94px 236px">
+    <path d="M78 280 L104 280 Q108 280 108 288 L108 298 Q108 304 100 304 L72 304 Q64 304 66 296 Q68 286 78 280 Z" fill="url(#aBoot)"/>
+  </g>
+  <g class="sf-leg sf-legR" style="transform-box: view-box; transform-origin: 126px 236px">
+    <path d="M116 280 L142 280 Q152 286 154 296 Q156 304 148 304 L120 304 Q112 304 112 298 L112 288 Q112 280 116 280 Z" fill="url(#aBoot)"/>
+  </g>
+  <path d="M70 152 C56 200 48 258 54 284 L166 284 C172 258 164 200 150 152 C142 130 78 130 70 152 Z" fill="url(#aCoat)"/>
+  <g clip-path="url(#aCoatClip)">
+    <rect x="102" y="140" width="16" height="150" fill="url(#fFur)"/>
+    <path d="M50 206 Q110 214 170 206" stroke="#ffffff" stroke-width="4" fill="none"/>
+    <g fill="#ffffff"><circle cx="60" cy="206.8" r="2.4"/><circle cx="69" cy="207.8" r="2.4"/><circle cx="78" cy="208.7" r="2.4"/><circle cx="87" cy="209.3" r="2.4"/><circle cx="96" cy="209.7" r="2.4"/><circle cx="105" cy="210.0" r="2.4"/><circle cx="114" cy="210.0" r="2.4"/><circle cx="123" cy="209.8" r="2.4"/><circle cx="132" cy="209.4" r="2.4"/><circle cx="141" cy="208.8" r="2.4"/><circle cx="150" cy="207.9" r="2.4"/><circle cx="159" cy="206.9" r="2.4"/></g>
+    <g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><line x1="72.0" y1="244.0" x2="88.0" y2="244.0"/><line x1="85.0" y1="244.0" x2="86.6" y2="245.7"/><line x1="85.0" y1="244.0" x2="86.6" y2="242.3"/><line x1="75.0" y1="244.0" x2="73.4" y2="242.3"/><line x1="75.0" y1="244.0" x2="73.4" y2="245.7"/><line x1="76.0" y1="237.1" x2="84.0" y2="250.9"/><line x1="82.5" y1="248.3" x2="81.8" y2="250.6"/><line x1="82.5" y1="248.3" x2="84.8" y2="248.9"/><line x1="77.5" y1="239.7" x2="78.2" y2="237.4"/><line x1="77.5" y1="239.7" x2="75.2" y2="239.1"/><line x1="84.0" y1="237.1" x2="76.0" y2="250.9"/><line x1="77.5" y1="248.3" x2="75.2" y2="248.9"/><line x1="77.5" y1="248.3" x2="78.2" y2="250.6"/><line x1="82.5" y1="239.7" x2="84.8" y2="239.1"/><line x1="82.5" y1="239.7" x2="81.8" y2="237.4"/></g><g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><line x1="132.0" y1="244.0" x2="148.0" y2="244.0"/><line x1="145.0" y1="244.0" x2="146.6" y2="245.7"/><line x1="145.0" y1="244.0" x2="146.6" y2="242.3"/><line x1="135.0" y1="244.0" x2="133.4" y2="242.3"/><line x1="135.0" y1="244.0" x2="133.4" y2="245.7"/><line x1="136.0" y1="237.1" x2="144.0" y2="250.9"/><line x1="142.5" y1="248.3" x2="141.8" y2="250.6"/><line x1="142.5" y1="248.3" x2="144.8" y2="248.9"/><line x1="137.5" y1="239.7" x2="138.2" y2="237.4"/><line x1="137.5" y1="239.7" x2="135.2" y2="239.1"/><line x1="144.0" y1="237.1" x2="136.0" y2="250.9"/><line x1="137.5" y1="248.3" x2="135.2" y2="248.9"/><line x1="137.5" y1="248.3" x2="138.2" y2="250.6"/><line x1="142.5" y1="239.7" x2="144.8" y2="239.1"/><line x1="142.5" y1="239.7" x2="141.8" y2="237.4"/></g><g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><line x1="72.5" y1="180.0" x2="83.5" y2="180.0"/><line x1="81.4" y1="180.0" x2="82.6" y2="181.2"/><line x1="81.4" y1="180.0" x2="82.6" y2="178.8"/><line x1="74.6" y1="180.0" x2="73.4" y2="178.8"/><line x1="74.6" y1="180.0" x2="73.4" y2="181.2"/><line x1="75.2" y1="175.2" x2="80.8" y2="184.8"/><line x1="79.7" y1="183.0" x2="79.3" y2="184.5"/><line x1="79.7" y1="183.0" x2="81.3" y2="183.4"/><line x1="76.3" y1="177.0" x2="76.7" y2="175.5"/><line x1="76.3" y1="177.0" x2="74.7" y2="176.6"/><line x1="80.8" y1="175.2" x2="75.2" y2="184.8"/><line x1="76.3" y1="183.0" x2="74.7" y2="183.4"/><line x1="76.3" y1="183.0" x2="76.7" y2="184.5"/><line x1="79.7" y1="177.0" x2="81.3" y2="176.6"/><line x1="79.7" y1="177.0" x2="79.3" y2="175.5"/></g><g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><line x1="136.5" y1="180.0" x2="147.5" y2="180.0"/><line x1="145.4" y1="180.0" x2="146.6" y2="181.2"/><line x1="145.4" y1="180.0" x2="146.6" y2="178.8"/><line x1="138.6" y1="180.0" x2="137.4" y2="178.8"/><line x1="138.6" y1="180.0" x2="137.4" y2="181.2"/><line x1="139.2" y1="175.2" x2="144.8" y2="184.8"/><line x1="143.7" y1="183.0" x2="143.3" y2="184.5"/><line x1="143.7" y1="183.0" x2="145.3" y2="183.4"/><line x1="140.3" y1="177.0" x2="140.7" y2="175.5"/><line x1="140.3" y1="177.0" x2="138.7" y2="176.6"/><line x1="144.8" y1="175.2" x2="139.2" y2="184.8"/><line x1="140.3" y1="183.0" x2="138.7" y2="183.4"/><line x1="140.3" y1="183.0" x2="140.7" y2="184.5"/><line x1="143.7" y1="177.0" x2="145.3" y2="176.6"/><line x1="143.7" y1="177.0" x2="143.3" y2="175.5"/></g><g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><line x1="87.0" y1="266.0" x2="97.0" y2="266.0"/><line x1="95.1" y1="266.0" x2="96.1" y2="267.1"/><line x1="95.1" y1="266.0" x2="96.1" y2="264.9"/><line x1="88.9" y1="266.0" x2="87.9" y2="264.9"/><line x1="88.9" y1="266.0" x2="87.9" y2="267.1"/><line x1="89.5" y1="261.7" x2="94.5" y2="270.3"/><line x1="93.5" y1="268.7" x2="93.1" y2="270.1"/><line x1="93.5" y1="268.7" x2="95.0" y2="269.1"/><line x1="90.5" y1="263.3" x2="90.9" y2="261.9"/><line x1="90.5" y1="263.3" x2="89.0" y2="262.9"/><line x1="94.5" y1="261.7" x2="89.5" y2="270.3"/><line x1="90.5" y1="268.7" x2="89.0" y2="269.1"/><line x1="90.5" y1="268.7" x2="90.9" y2="270.1"/><line x1="93.5" y1="263.3" x2="95.0" y2="262.9"/><line x1="93.5" y1="263.3" x2="93.1" y2="261.9"/></g><g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><line x1="123.0" y1="266.0" x2="133.0" y2="266.0"/><line x1="131.1" y1="266.0" x2="132.1" y2="267.1"/><line x1="131.1" y1="266.0" x2="132.1" y2="264.9"/><line x1="124.9" y1="266.0" x2="123.9" y2="264.9"/><line x1="124.9" y1="266.0" x2="123.9" y2="267.1"/><line x1="125.5" y1="261.7" x2="130.5" y2="270.3"/><line x1="129.6" y1="268.7" x2="129.1" y2="270.1"/><line x1="129.6" y1="268.7" x2="131.0" y2="269.1"/><line x1="126.5" y1="263.3" x2="126.9" y2="261.9"/><line x1="126.5" y1="263.3" x2="125.0" y2="262.9"/><line x1="130.5" y1="261.7" x2="125.5" y2="270.3"/><line x1="126.5" y1="268.7" x2="125.0" y2="269.1"/><line x1="126.5" y1="268.7" x2="126.9" y2="270.1"/><line x1="129.6" y1="263.3" x2="131.0" y2="262.9"/><line x1="129.6" y1="263.3" x2="129.1" y2="261.9"/></g>
+  </g>
+  <path d="M54 274 Q60 266 68 272 Q76 264 86 271 Q96 264 106 271 Q114 264 124 271 Q134 264 144 271 Q152 264 160 272 Q168 268 170 276 Q172 286 164 290 Q156 296 148 290 Q138 298 128 292 Q118 298 110 292 Q100 298 90 292 Q80 298 70 292 Q60 296 56 290 Q48 284 54 274 Z" fill="url(#fFur)"/>
+  <g class="sf-staff">
+    <rect x="50" y="150" width="4" height="86" rx="2" fill="url(#fSilver)"/>
+    <circle class="sf-glow" cx="52" cy="140" r="18" fill="url(#fGlow)"/>
+    <g stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"><line x1="42.0" y1="140.0" x2="62.0" y2="140.0"/><line x1="58.2" y1="140.0" x2="60.3" y2="142.2"/><line x1="58.2" y1="140.0" x2="60.3" y2="137.8"/><line x1="45.8" y1="140.0" x2="43.7" y2="137.8"/><line x1="45.8" y1="140.0" x2="43.7" y2="142.2"/><line x1="47.0" y1="131.3" x2="57.0" y2="148.7"/><line x1="55.1" y1="145.4" x2="54.3" y2="148.3"/><line x1="55.1" y1="145.4" x2="58.0" y2="146.1"/><line x1="48.9" y1="134.6" x2="49.7" y2="131.7"/><line x1="48.9" y1="134.6" x2="46.0" y2="133.9"/><line x1="57.0" y1="131.3" x2="47.0" y2="148.7"/><line x1="48.9" y1="145.4" x2="46.0" y2="146.1"/><line x1="48.9" y1="145.4" x2="49.7" y2="148.3"/><line x1="55.1" y1="134.6" x2="58.0" y2="133.9"/><line x1="55.1" y1="134.6" x2="54.3" y2="131.7"/></g><g stroke="#8fd0ff" stroke-width="1" stroke-linecap="round"><line x1="42.0" y1="140.0" x2="62.0" y2="140.0"/><line x1="58.2" y1="140.0" x2="60.3" y2="142.2"/><line x1="58.2" y1="140.0" x2="60.3" y2="137.8"/><line x1="45.8" y1="140.0" x2="43.7" y2="137.8"/><line x1="45.8" y1="140.0" x2="43.7" y2="142.2"/><line x1="47.0" y1="131.3" x2="57.0" y2="148.7"/><line x1="55.1" y1="145.4" x2="54.3" y2="148.3"/><line x1="55.1" y1="145.4" x2="58.0" y2="146.1"/><line x1="48.9" y1="134.6" x2="49.7" y2="131.7"/><line x1="48.9" y1="134.6" x2="46.0" y2="133.9"/><line x1="57.0" y1="131.3" x2="47.0" y2="148.7"/><line x1="48.9" y1="145.4" x2="46.0" y2="146.1"/><line x1="48.9" y1="145.4" x2="49.7" y2="148.3"/><line x1="55.1" y1="134.6" x2="58.0" y2="133.9"/><line x1="55.1" y1="134.6" x2="54.3" y2="131.7"/></g>
+  </g>
+  <path d="M74 158 Q54 182 58 214" stroke="url(#aSleeve)" stroke-width="17" fill="none" stroke-linecap="round"/>
+  <ellipse cx="58" cy="214" rx="12" ry="7" fill="url(#fFur)" transform="rotate(-8 58 214)"/>
+  <circle cx="56" cy="225" r="9" fill="url(#aMitt)"/><circle cx="62" cy="220" r="4" fill="url(#aMitt)"/>
+  <g class="sf-arm" style="transform-box: view-box; transform-origin: 148px 160px">
+    <path d="M146 160 Q172 142 180 112" stroke="url(#aSleeve)" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <ellipse cx="181" cy="108" rx="12" ry="7" fill="url(#fFur)" transform="rotate(-70 181 108)"/>
+    <ellipse cx="184" cy="93" rx="10" ry="12" fill="url(#aMitt)"/>
+    <ellipse cx="175" cy="97" rx="4" ry="6.5" fill="url(#aMitt)" transform="rotate(-30 175 97)"/>
+  </g>
+  <g class="sf-head" style="transform-box: view-box; transform-origin: 110px 150px">
+    <path d="M80 96 Q74 120 80 140 L140 140 Q146 120 140 96 Z" fill="url(#aHair)"/>
+    <g class="sf-beard" style="transform-box: view-box; transform-origin: 84px 128px">
+      <path d="M84 126 Q76 150 82 176 Q80 200 86 222" stroke="url(#aHair)" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M77 140 Q84 146 90 140 M76 156 Q83 162 90 156 M76 172 Q83 178 89 172 M78 188 Q85 194 91 188 M80 204 Q87 210 92 204" stroke="#c79a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M78 222 L94 222 L90 230 L96 242 L86 234 L80 244 L82 230 Z" fill="#3a7cc4"/>
+      <circle cx="86" cy="222" r="4" fill="#ffffff"/>
+    </g>
+    <ellipse cx="110" cy="106" rx="28" ry="28" fill="url(#fSkin)"/>
+    <g class="sf-cheeks" style="transform-box: view-box; transform-origin: 110px 116px">
+      <ellipse cx="91" cy="116" rx="7" ry="5" fill="#ff8f9f" opacity=".55"/>
+      <ellipse cx="129" cy="116" rx="7" ry="5" fill="#ff8f9f" opacity=".55"/>
+    </g>
+    <g class="sf-eyes" style="transform-box: view-box; transform-origin: 110px 104px">
+      <ellipse cx="100" cy="104" rx="3.6" ry="4.6" fill="#24304a"/><ellipse cx="120" cy="104" rx="3.6" ry="4.6" fill="#24304a"/>
+      <circle cx="101.3" cy="102.4" r="1.4" fill="#fff"/><circle cx="121.3" cy="102.4" r="1.4" fill="#fff"/>
+      <path d="M95 100 L93 98 M96.5 99 L95.5 96.5 M125 100 L127 98 M123.5 99 L124.5 96.5" stroke="#24304a" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+    <path d="M95 95 Q100 92 105 94 M115 94 Q120 92 125 95" stroke="#b88a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="110" cy="113" rx="3.4" ry="2.6" fill="#f2a58c"/>
+    <path class="sf-mouth" style="transform-box: view-box; transform-origin: 110px 122px" d="M103 120 Q110 127 117 120 Q110 123 103 120 Z" fill="#d9536a"/>
+    <g class="sf-stache"></g>
+    <path d="M82 96 Q96 78 110 84 Q124 78 138 96 Q130 88 120 90 Q110 86 100 90 Q90 88 82 96 Z" fill="url(#aHair)"/>
+    <g class="sf-hat" style="transform-box: view-box; transform-origin: 110px 84px">
+      <path d="M78 90 Q74 44 110 28 Q146 44 142 90 Z" fill="url(#aCoat)"/>
+      <path d="M84 84 Q82 50 110 36 Q138 50 136 84" stroke="#ffffff" stroke-width="2" fill="none" stroke-dasharray="0.1 6" stroke-linecap="round"/>
+      <g stroke="#ffffff" stroke-width="2" stroke-linecap="round"><line x1="100.0" y1="58.0" x2="120.0" y2="58.0"/><line x1="116.2" y1="58.0" x2="118.3" y2="60.2"/><line x1="116.2" y1="58.0" x2="118.3" y2="55.8"/><line x1="103.8" y1="58.0" x2="101.7" y2="55.8"/><line x1="103.8" y1="58.0" x2="101.7" y2="60.2"/><line x1="105.0" y1="49.3" x2="115.0" y2="66.7"/><line x1="113.1" y1="63.4" x2="112.3" y2="66.3"/><line x1="113.1" y1="63.4" x2="116.0" y2="64.1"/><line x1="106.9" y1="52.6" x2="107.7" y2="49.7"/><line x1="106.9" y1="52.6" x2="104.0" y2="51.9"/><line x1="115.0" y1="49.3" x2="105.0" y2="66.7"/><line x1="106.9" y1="63.4" x2="104.0" y2="64.1"/><line x1="106.9" y1="63.4" x2="107.7" y2="66.3"/><line x1="113.1" y1="52.6" x2="116.0" y2="51.9"/><line x1="113.1" y1="52.6" x2="112.3" y2="49.7"/></g>
+      <circle cx="110" cy="58" r="2.6" fill="url(#fGold)"/>
+      <rect x="72" y="80" width="76" height="16" rx="8" fill="url(#fFur)"/>
+    </g>
+  </g><g class="sf-eat" style="display:none; transform-box: view-box; transform-origin: 154px 158px">
+    <path d="M152 158 L176 176 L144 144" stroke="url(#aSleeve)" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="148" cy="148" rx="12" ry="8" fill="url(#fFur)" transform="rotate(45 148 148)"/>
+    <g transform="translate(126 126) rotate(58) scale(1.18)">
+      <g class="sf-berry-whole">
+  <path d="M-3 -22 L0 -30 L3 -22 M-4 -21 L-14 -26 L-8 -18 M4 -21 L14 -26 L8 -18 M-2 -20 L-9 -14 M2 -20 L9 -14" stroke="#2f8a3e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M0 -19 C17 -19 22 -4 17 9 C13 21 5 28 0 30 C-5 28 -13 21 -17 9 C-22 -4 -17 -19 0 -19 Z" fill="url(#bRed)"/>
+  <g fill="#ffe08a"><ellipse cx="-8" cy="-10" rx="1" ry="1.6"/><ellipse cx="0" cy="-13" rx="1" ry="1.6"/><ellipse cx="8" cy="-10" rx="1" ry="1.6"/><ellipse cx="-11" cy="-3" rx="1" ry="1.6"/><ellipse cx="11" cy="-3" rx="1" ry="1.6"/></g>
+  <path d="M-21 -1 Q-15 -7 -9 -1 Q-3 5 3 -1 Q9 -7 15 -1 Q19 3 22 -1 L22 34 L-22 34 Z" fill="url(#bChoc)" clip-path="url(#bClip)"/>
+  <path d="M-15 8 L-8 13 L-1 7 L6 13 L13 7 M-11 19 L-4 23 L3 18 L9 22" stroke="#fff7ef" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#bClip)"/>
+  <ellipse cx="-8" cy="-8" rx="3" ry="5" fill="#fff" opacity=".35" transform="rotate(25 -8 -8)"/></g>
+      <g class="sf-berry-bitten" style="display:none">
+        <g mask="url(#bBite)"><g clip-path="url(#bClip)" fill="#ffd0cc"><circle cx="-9" cy="26" r="12"/><circle cx="2" cy="31" r="12"/><circle cx="9" cy="24" r="10"/><circle cx="-2" cy="19" r="10"/></g>
+        <g clip-path="url(#bClip)" fill="#fff2ef" opacity=".8"><circle cx="-9" cy="26" r="10.5"/><circle cx="2" cy="31" r="10.5"/><circle cx="9" cy="24" r="8.5"/><circle cx="-2" cy="19" r="8.5"/></g></g>
+        <g mask="url(#bBite2)">
+  <path d="M-3 -22 L0 -30 L3 -22 M-4 -21 L-14 -26 L-8 -18 M4 -21 L14 -26 L8 -18 M-2 -20 L-9 -14 M2 -20 L9 -14" stroke="#2f8a3e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M0 -19 C17 -19 22 -4 17 9 C13 21 5 28 0 30 C-5 28 -13 21 -17 9 C-22 -4 -17 -19 0 -19 Z" fill="url(#bRed)"/>
+  <g fill="#ffe08a"><ellipse cx="-8" cy="-10" rx="1" ry="1.6"/><ellipse cx="0" cy="-13" rx="1" ry="1.6"/><ellipse cx="8" cy="-10" rx="1" ry="1.6"/><ellipse cx="-11" cy="-3" rx="1" ry="1.6"/><ellipse cx="11" cy="-3" rx="1" ry="1.6"/></g>
+  <path d="M-21 -1 Q-15 -7 -9 -1 Q-3 5 3 -1 Q9 -7 15 -1 Q19 3 22 -1 L22 34 L-22 34 Z" fill="url(#bChoc)" clip-path="url(#bClip)"/>
+  <path d="M-15 8 L-8 13 L-1 7 L6 13 L13 7 M-11 19 L-4 23 L3 18 L9 22" stroke="#fff7ef" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#bClip)"/>
+  <ellipse cx="-8" cy="-8" rx="3" ry="5" fill="#fff" opacity=".35" transform="rotate(25 -8 -8)"/></g>
+      </g>
+    </g>
+    <circle cx="140" cy="140" r="10" fill="url(#aMitt)"/>
+    <ellipse cx="133" cy="137" rx="4.5" ry="6" fill="url(#aMitt)" transform="rotate(40 133 137)"/>
+  </g></svg>` };
 const BERRY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -34 52 70" aria-hidden="true">
   <defs>
     <radialGradient id="xfCoat" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#cf1d2a"/><stop offset="1" stop-color="#860d17"/></radialGradient>
@@ -150,14 +268,19 @@ const SACK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 150" aria
   <path d="M38 52 Q34 80 40 112" stroke="#fff" stroke-opacity=".18" stroke-width="7" fill="none" stroke-linecap="round"/>
 </svg>`;
 const LINES = {
-  hi:    { kk: ["Сәлем! 👋", "Хо-хо-хо! 🎄", "Жаңа жылыңызбен! ✨", "Сәлем, достар! 🎁"],
-           ru: ["Привет! 👋", "Хо-хо-хо! 🎄", "С Новым годом! ✨", "Привет, друзья! 🎁"] },
-  eat:   { kk: ["Ммм, дәмді! 😋", "Керемет! 🍓", "Тағы біреу! 😋"],
-           ru: ["Ммм, вкусно! 😋", "Объедение! 🍓", "Ещё одну! 😋"] },
-  sack:  { kk: ["Бұлар сыйлыққа! 🎁", "Балаларға апарамын! 🎁", "Тамаша сыйлық! 🍓"],
-           ru: ["Это в подарки! 🎁", "Отнесу детям! 🎁", "Лучший подарок! 🍓"] },
-  magic: { kk: ["Жаңа жыл құтты болсын! ❄️", "Ғажайып басталды! ✨"],
-           ru: ["С Новым годом! ❄️", "Да начнётся волшебство! ✨"] },
+  hi_m:    { kk: ["Сәлем! 👋", "Хо-хо-хо! 🎄", "Жаңа жылыңызбен! ✨", "Сәлем, достар! 🎁"],
+             ru: ["Привет! 👋", "Хо-хо-хо! 🎄", "С Новым годом! ✨", "Привет, друзья! 🎁"] },
+  hi_a:    { kk: ["Сәлеметсіздер ме! 👋", "Ақшақар келді! ❄️", "Жаңа жылыңызбен! ✨", "Қуанышты мереке! 🎀"],
+             ru: ["Здравствуйте! 👋", "Снегурочка пришла! ❄️", "С Новым годом! ✨", "Весёлого праздника! 🎀"] },
+  eat_m:   { kk: ["Ммм, дәмді! 😋", "Керемет! 🍓", "Тағы біреу! 😋"], ru: ["Ммм, вкусно! 😋", "Объедение! 🍓", "Ещё одну! 😋"] },
+  eat_a:   { kk: ["Қандай дәмді! 😋", "Сүйікті тәттім! 🍓", "Ммм! 💕"], ru: ["Как вкусно! 😋", "Моё любимое! 🍓", "Ммм! 💕"] },
+  sack:    { kk: ["Бұлар сыйлыққа! 🎁", "Балаларға апарамын! 🎁", "Тамаша сыйлық! 🍓"],
+             ru: ["Это в подарки! 🎁", "Отнесу детям! 🎁", "Лучший подарок! 🍓"] },
+  throw:   { kk: ["Ұста, Аяз ата! 🍓", "Тағы біреуі! 🍓"], ru: ["Лови, Дедушка! 🍓", "Вот ещё! 🍓"] },
+  magic_m: { kk: ["Жаңа жыл құтты болсын! ❄️", "Ғажайып басталды! ✨"], ru: ["С Новым годом! ❄️", "Да начнётся волшебство! ✨"] },
+  magic_a: { kk: ["Қар жаусын! ❄️", "Сиқырлы мереке! ✨"], ru: ["Пусть идёт снег! ❄️", "Волшебного праздника! ✨"] },
+  duo_m:   { kk: ["Жаңа жыл құтты болсын! 🎄", "Бәріңізге бақыт! 🎁"], ru: ["С Новым годом! 🎄", "Счастья всем! 🎁"] },
+  duo_a:   { kk: ["Тілегіңіз орындалсын! ✨", "Мерекеңіз құтты болсын! ❄️"], ru: ["Пусть сбудутся мечты! ✨", "С праздником! ❄️"] },
 };
 const RATIO = 320 / 220;
 let timer = 0, busy = false, stopped = true;
@@ -166,20 +289,20 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const play = (el, frames, opts) => el.animate(frames, { fill: "forwards", ...opts }).finished.catch(() => {});
 const line = (kind) => { const l = LINES[kind]; return pick(l[getLang()] || l.kk); };
+const coin = (p = 0.5) => Math.random() < p;
 
-function make() {
-  const W = Math.round(Math.max(135, Math.min(220, innerWidth * 0.3)));
+function make(ch = "m", flip = coin()) {
+  const W = Math.round(Math.max(135, Math.min(220, innerWidth * 0.3)) * (ch === "a" ? 0.94 : 1));
   const H = Math.round(W * RATIO);
   const el = document.createElement("div");
   el.className = "sf";
   el.setAttribute("aria-hidden", "true");
   el.style.width = W + "px";
   el.style.height = H + "px";
-  const flip = Math.random() < 0.5;                     // mirror him half of the time
-  el.innerHTML = `<div class="sf-flip" style="transform:scaleX(${flip ? -1 : 1})"><div class="sf-bob">${SVG}</div></div>`;
+  el.innerHTML = `<div class="sf-flip" style="transform:scaleX(${flip ? -1 : 1})"><div class="sf-bob">${SVG[ch]}</div></div>`;
   document.body.append(el);
   const q = (s) => el.querySelector(s);
-  return { el, W, H, flip, bob: q(".sf-bob"), arm: q(".sf-arm"), eat: q(".sf-eat"), legL: q(".sf-legL"), legR: q(".sf-legR"),
+  return { ch, el, W, H, flip, bob: q(".sf-bob"), arm: q(".sf-arm"), eat: q(".sf-eat"), legL: q(".sf-legL"), legR: q(".sf-legR"),
     hat: q(".sf-hat"), beard: q(".sf-beard"), head: q(".sf-head"), mouth: q(".sf-mouth"), stache: q(".sf-stache"),
     cheeks: q(".sf-cheeks"), eyes: q(".sf-eyes"), glow: q(".sf-glow"), staff: q(".sf-staff"),
     whole: q(".sf-berry-whole"), bitten: q(".sf-berry-bitten") };
@@ -192,7 +315,7 @@ function wave(s, times = 8) {
 function blink(s) {
   return play(s.eyes, [{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }], { duration: 180 });
 }
-// damped sway of the long beard (and a little hat wobble) — "physics"
+// damped sway of the beard / braid and a little hat wobble
 function sway(s, rest, kick, ms = 1500) {
   const k = [0, 1, -0.6, 0.36, -0.2, 0.1, -0.04, 0];
   play(s.beard, k.map((v, i) => ({ transform: `rotate(${i ? rest + kick * v : 0}deg)` })), { duration: ms, easing: "ease-out" });
@@ -202,9 +325,9 @@ function sway(s, rest, kick, ms = 1500) {
 async function say(s, side, kind = "hi") {
   const r = s.head.getBoundingClientRect();
   const b = document.createElement("div");
-  b.className = `sf-bubble sf-bubble-${side}`;
+  b.className = `sf-bubble sf-bubble-${side}` + (s.ch === "a" ? " sf-bubble-a" : "");
   b.setAttribute("aria-hidden", "true");
-  b.textContent = line(kind);
+  b.textContent = line(LINES[`${kind}_${s.ch}`] ? `${kind}_${s.ch}` : kind);
   document.body.append(b);
   const bw = b.offsetWidth, bh = b.offsetHeight;
   let x = r.left + r.width / 2 - bw / 2, y = r.top - bh - 6;
@@ -218,6 +341,7 @@ async function say(s, side, kind = "hi") {
   return b;
 }
 const unsay = (b) => play(b, [{ opacity: 1 }, { opacity: 0, transform: "scale(.8)" }], { duration: 220 }).then(() => b.remove());
+async function talk(s, side, kind, ms) { const b = await say(s, side, kind); await wait(ms); blink(s); await unsay(b); }
 
 function walking(s, fast) {
   const d = fast ? 170 : 260;
@@ -228,124 +352,70 @@ function walking(s, fast) {
   return () => [...legs, bob, beard].forEach((a) => a.cancel());
 }
 
-// where he stands at the bottom of the screen
 const ground = (s) => innerHeight - s.H * 0.97;
 const at = (x, y, extra = "") => ({ transform: `translate(${x}px, ${y}px) ${extra}` });
 
-// ---------- 1: pop up, wave, run off the nearest edge
-async function sceneRun(s) {
-  const x = rnd(0.1, 0.65) * innerWidth, y = ground(s);
-  await play(s.el, [at(x, innerHeight), at(x, y - rnd(12, 26)), at(x, y + 4), at(x, y)], { duration: rnd(550, 750), easing: "ease-out" });
-  sway(s, 0, 10, 900);
-  const w = wave(s);
-  const b = await say(s, "above");
-  await wait(rnd(1200, 1800)); blink(s);
-  w.cancel(); await unsay(b);
-  const right = x + s.W / 2 > innerWidth / 2;
-  const tx = right ? innerWidth + 30 : -s.W - 30, lean = right ? 9 : -9;
-  const stop = walking(s, true);
-  const arm = s.arm.animate([{ transform: "rotate(8deg)" }, { transform: "rotate(30deg)" }], { duration: 170, iterations: Infinity, direction: "alternate" });
-  await play(s.el, [at(x, y, "rotate(0deg)"), at(x + (right ? 10 : -10), y, `rotate(${lean}deg)`), at(tx, y, `rotate(${lean}deg)`)],
-    { duration: Math.max(900, Math.abs(tx - x) * rnd(1.3, 1.9)), easing: "ease-in" });
-  stop(); arm.cancel();
-}
-
-// ---------- 2: lean in from the left/right edge
-async function sceneSide(s) {
-  const left = Math.random() < 0.5;
-  const y = rnd(0.2, 0.6) * innerHeight - s.H / 2;
+// ---- reusable moves ------------------------------------------------------
+function leanIn(s, left, y) {
   const hidden = left ? -s.W * 1.1 : innerWidth + s.W * 0.1;
   const shown = left ? -s.W * rnd(0.45, 0.58) : innerWidth - s.W * rnd(0.42, 0.55);
   const ang = (left ? 1 : -1) * rnd(22, 36);
   const p = (dx, a) => ({ transform: `translate(${dx}px, ${y}px) rotate(${a}deg)` });
   s.el.style.transformOrigin = "50% 85%";
-  const enter = play(s.el, [p(hidden, 0), p(shown, ang * 1.15), p(shown, ang)], { duration: rnd(600, 800), easing: "ease-out" });
-  sway(s, -ang * 0.4, -ang * 0.6);                    // the beard hangs down while he leans
-  await enter;
-  const w = wave(s);
-  const b = await say(s, left ? "right" : "left");
-  await wait(rnd(1400, 2000)); blink(s);
-  w.cancel(); await unsay(b);
-  sway(s, 0, ang * 0.4, 700);
-  await play(s.el, [p(shown, ang), p(hidden, 0)], { duration: rnd(500, 700), easing: "ease-in" });
+  return {
+    enter: () => { sway(s, -ang * 0.4, -ang * 0.6); return play(s.el, [p(hidden, 0), p(shown, ang * 1.15), p(shown, ang)], { duration: rnd(600, 800), easing: "ease-out" }); },
+    leave: () => { sway(s, 0, ang * 0.4, 700); return play(s.el, [p(shown, ang), p(hidden, 0)], { duration: rnd(500, 700), easing: "ease-in" }); },
+  };
 }
-
-// ---------- 3: hang upside down from the top
-async function sceneTop(s) {
-  const x = rnd(0.08, 0.7) * innerWidth;
+function hangTop(s, x) {
   const hidden = -s.H - 20, shown = -s.H * rnd(0.4, 0.5);
   const p = (dy) => ({ transform: `translate(${x}px, ${dy}px) rotate(180deg)` });
-  const drop = play(s.el, [p(hidden), p(shown + 16), p(shown - 6), p(shown)], { duration: rnd(700, 900), easing: "ease-out" });
-  sway(s, rnd(-8, 8), rnd(20, 32), 1900);            // the beard flops about
-  await drop;
-  const w = wave(s);
-  const b = await say(s, "below");
-  await wait(rnd(1400, 2000)); blink(s);
-  w.cancel(); await unsay(b);
-  sway(s, 0, -20, 700);
-  await play(s.el, [p(shown), p(shown + 10), p(hidden)], { duration: rnd(550, 700), easing: "ease-in" });
+  return {
+    enter: () => { sway(s, rnd(-8, 8), rnd(20, 32), 1900); return play(s.el, [p(hidden), p(shown + 16), p(shown - 6), p(shown)], { duration: rnd(700, 900), easing: "ease-out" }); },
+    leave: () => { sway(s, 0, -20, 700); return play(s.el, [p(shown), p(shown + 10), p(hidden)], { duration: rnd(550, 700), easing: "ease-in" }); },
+  };
 }
-
-// ---------- 4: rise from the bottom edge
-async function sceneBottom(s) {
-  const x = rnd(0.08, 0.7) * innerWidth;
-  const shown = innerHeight - s.H * rnd(0.5, 0.6), hidden = innerHeight + 10;
+function riseBottom(s, x, part = rnd(0.5, 0.6)) {
+  const shown = innerHeight - s.H * part, hidden = innerHeight + 10;
   const p = (dy, a = 0) => ({ transform: `translate(${x}px, ${dy}px) rotate(${a}deg)` });
   s.el.style.transformOrigin = "50% 100%";
-  await play(s.el, [p(hidden), p(shown - 14, -4), p(shown + 4, 2), p(shown)], { duration: rnd(650, 850), easing: "ease-out" });
-  sway(s, 0, 12, 900);
-  const w = wave(s);
-  const b = await say(s, "above");
-  await wait(rnd(1400, 2000)); blink(s);
-  w.cancel(); await unsay(b);
-  await play(s.el, [p(shown), p(shown - 8), p(hidden)], { duration: rnd(450, 650), easing: "ease-in" });
+  return {
+    enter: () => { sway(s, 0, 12, 900); return play(s.el, [p(hidden), p(shown - 14, -4), p(shown + 4, 2), p(shown)], { duration: rnd(650, 850), easing: "ease-out" }); },
+    leave: () => play(s.el, [p(shown), p(shown - 8), p(hidden)], { duration: rnd(450, 650), easing: "ease-in" }),
+    shown,
+  };
+}
+async function walkTo(list, ms, easing) {      // list: [s, fromX, toX]
+  const stops = list.map(([s]) => walking(s, false));
+  await Promise.all(list.map(([s, a, b]) => play(s.el, [at(a, ground(s)), at(b, ground(s))], { duration: ms, easing })));
+  stops.forEach((f) => f());
 }
 
-// ---------- 5: eat a big chocolate strawberry
-async function sceneEat(s) {
-  const fromSide = Math.random() < 0.4;
-  let enter, leave;
-  if (fromSide) {               // lean in from a side
-    const left = Math.random() < 0.5, y = rnd(0.25, 0.55) * innerHeight - s.H / 2;
-    const hidden = left ? -s.W * 1.1 : innerWidth + s.W * 0.1, shown = left ? -s.W * 0.35 : innerWidth - s.W * 0.65;
-    const a = left ? 16 : -16, p = (dx, r) => ({ transform: `translate(${dx}px, ${y}px) rotate(${r}deg)` });
-    s.el.style.transformOrigin = "50% 85%";
-    enter = () => play(s.el, [p(hidden, 0), p(shown, a)], { duration: 700, easing: "ease-out" });
-    leave = () => play(s.el, [p(shown, a), p(hidden, 0)], { duration: 600, easing: "ease-in" });
-  } else {                      // rise from the bottom
-    const x = rnd(0.1, 0.65) * innerWidth, shown = innerHeight - s.H * 0.62, hidden = innerHeight + 10;
-    s.el.style.transformOrigin = "50% 100%";
-    enter = () => play(s.el, [at(x, hidden), at(x, shown - 12), at(x, shown)], { duration: 700, easing: "ease-out" });
-    leave = () => play(s.el, [at(x, shown), at(x, shown - 8), at(x, hidden)], { duration: 550, easing: "ease-in" });
-  }
+// strawberry: hold out, bite, chew
+async function eatBite(s, kind = "eat", side = "above") {
   s.arm.style.display = "none";
   s.eat.style.display = "";
-  s.eat.style.transform = "rotate(26deg)";            // strawberry held out
-  await enter();
-  await wait(350);
-  // eyes widen, mouth opens, strawberry to the mouth
+  s.eat.style.transform = "rotate(26deg)";
+  await wait(300);
   play(s.eyes, [{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1.15)" }], { duration: 300 });
   play(s.mouth, [{ transform: "scaleY(1)" }, { transform: "scaleY(2)" }], { duration: 300 });
   await play(s.eat, [{ transform: "rotate(26deg)" }, { transform: "rotate(-3deg)" }, { transform: "rotate(0deg)" }], { duration: 450, easing: "ease-out" });
-  // bite!
   s.whole.style.display = "none";
   s.bitten.style.display = "";
   play(s.mouth, [{ transform: "scaleY(2)" }, { transform: "scaleY(.3)" }], { duration: 120 });
-  play(s.eyes, [{ transform: "scale(1.15)" }, { transform: "scaleY(.15)" }], { duration: 140 });   // happy squint
+  play(s.eyes, [{ transform: "scale(1.15)" }, { transform: "scaleY(.15)" }], { duration: 140 });
   await play(s.eat, [{ transform: "rotate(0deg)" }, { transform: "rotate(24deg)" }], { duration: 380, easing: "ease-out" });
-  // chew with a full mouth: cheeks puff, moustache bobs
   const chew = [
     s.cheeks.animate([{ transform: "scale(1.05)" }, { transform: "scale(1.45)" }], { duration: 190, iterations: 10, direction: "alternate" }),
     s.stache.animate([{ transform: "translateY(0)" }, { transform: "translateY(3px)" }], { duration: 190, iterations: 10, direction: "alternate" }),
     s.head.animate([{ transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }], { duration: 380, iterations: 5, direction: "alternate" }),
   ];
   crumbs(s);
-  const b = await say(s, fromSide ? "above" : "above", "eat");
+  const b = await say(s, side, kind);
   await Promise.all(chew.map((a) => a.finished.catch(() => {})));
   play(s.eyes, [{ transform: "scaleY(.15)" }, { transform: "scale(1)" }], { duration: 200 });
   await wait(450);
   await unsay(b);
-  await leave();
 }
 
 function crumbs(s) {
@@ -362,95 +432,19 @@ function crumbs(s) {
   }
 }
 
-// ---------- 6: put strawberries into his sack
-async function sceneSack(s) {
-  const fromLeft = Math.random() < 0.5;
-  const y = ground(s);
-  const sackW = s.W * 0.72, sackH = sackW * 150 / 140;
-  const stopX = fromLeft ? rnd(0.12, 0.35) * innerWidth : innerWidth - rnd(0.12, 0.35) * innerWidth - s.W - sackW * 0.8;
-  const startX = fromLeft ? -s.W - sackW : innerWidth + 20;
-  const endX = fromLeft ? innerWidth + 20 : -s.W - sackW - 30;
-  // the sack walks with him on the side he's heading to
-  const sack = document.createElement("div");
-  sack.className = "sf-sack";
-  sack.setAttribute("aria-hidden", "true");
-  sack.style.width = sackW + "px";
-  sack.innerHTML = SACK;
-  document.body.append(sack);
-  const sackOff = fromLeft ? s.W * 0.78 : -sackW * 0.8;
-  const sackY = innerHeight - sackH * 0.98;
-  const pos = (x) => [at(x, y), { transform: `translate(${x + sackOff}px, ${sackY}px)` }];
-  let stop = walking(s, false);
-  const walkIn = Math.abs(stopX - startX) * 3.2;
-  await Promise.all([
-    play(s.el, [pos(startX)[0], pos(stopX)[0]], { duration: walkIn, easing: "ease-out" }),
-    play(sack, [pos(startX)[1], pos(stopX)[1]], { duration: walkIn, easing: "ease-out" }),
-  ]);
-  stop();
-  // strawberries fly in one by one
-  const mouthX = stopX + sackOff + sackW / 2, mouthY = sackY + sackH * 0.27;
-  const n = 3 + ((Math.random() * 3) | 0);
-  const b = await say(s, "above", "sack");
+function floaters(x, y, chars, n = 8) {
   for (let i = 0; i < n; i++) {
-    const f = document.createElement("div");
-    f.className = "sf-fly";
-    f.setAttribute("aria-hidden", "true");
-    const fw = s.W * rnd(0.16, 0.22);
-    f.style.width = fw + "px";
-    f.innerHTML = BERRY;
+    const f = document.createElement("i");
+    f.className = "sf-flake";
+    f.textContent = pick(chars);
+    f.style.fontSize = rnd(14, 24) + "px";
     document.body.append(f);
-    const sx = rnd(0.05, 0.95) * innerWidth, sy = rnd(0.1, 0.4) * innerHeight;
-    const midX = (sx + mouthX) / 2, midY = Math.min(sy, mouthY) - rnd(60, 140);
-    const tx = mouthX - fw / 2, ty = mouthY - fw * 0.9;
-    const spin = rnd(-300, 300);
-    s.arm.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(30deg)" }, { transform: "rotate(0deg)" }], { duration: 500 });
-    play(f, [
-      { transform: `translate(${sx}px, ${sy}px) rotate(0deg) scale(.4)`, opacity: 0 },
-      { transform: `translate(${sx}px, ${sy}px) rotate(0deg) scale(1)`, opacity: 1, offset: .15 },
-      { transform: `translate(${midX}px, ${midY}px) rotate(${spin / 2}deg) scale(1)`, opacity: 1, offset: .55 },
-      { transform: `translate(${tx}px, ${ty}px) rotate(${spin}deg) scale(.8)`, opacity: 1, offset: .92 },
-      { transform: `translate(${tx}px, ${ty + fw * 0.6}px) rotate(${spin}deg) scale(.5)`, opacity: 0 },
-    ], { duration: rnd(900, 1200), easing: "ease-in-out" }).then(() => {
-      f.remove();
-      sack.animate([{ transform: `translate(${stopX + sackOff}px, ${sackY}px) scale(1, 1)` },
-                    { transform: `translate(${stopX + sackOff}px, ${sackY + 4}px) scale(1.06, .94)` },
-                    { transform: `translate(${stopX + sackOff}px, ${sackY}px) scale(1, 1)` }], { duration: 260 });
-    });
-    await wait(rnd(380, 560));
+    const tx = x + rnd(-60, 60), ty = y - rnd(80, 170);
+    f.animate([{ transform: `translate(${x}px, ${y}px) scale(.3)`, opacity: 0 },
+               { transform: `translate(${(x + tx) / 2}px, ${(y + ty) / 2}px) scale(1)`, opacity: 1, offset: .4 },
+               { transform: `translate(${tx}px, ${ty}px) scale(.9)`, opacity: 0 }],
+      { duration: rnd(1400, 2200), delay: i * 120, easing: "ease-out", fill: "forwards" }).finished.then(() => f.remove(), () => f.remove());
   }
-  await wait(900);
-  blink(s);
-  await unsay(b);
-  // off he goes with the sack
-  stop = walking(s, false);
-  const walkOut = Math.abs(endX - stopX) * 2.6;
-  await Promise.all([
-    play(s.el, [pos(stopX)[0], pos(endX)[0]], { duration: walkOut, easing: "ease-in" }),
-    play(sack, [pos(stopX)[1], pos(endX)[1]], { duration: walkOut, easing: "ease-in" }),
-  ]);
-  stop();
-  sack.remove();
-}
-
-// ---------- 7: raise the staff, snow magic
-async function sceneMagic(s) {
-  const x = rnd(0.1, 0.65) * innerWidth;
-  const shown = innerHeight - s.H * 0.75, hidden = innerHeight + 10;
-  s.el.style.transformOrigin = "50% 100%";
-  await play(s.el, [at(x, hidden), at(x, shown - 14), at(x, shown)], { duration: 700, easing: "ease-out" });
-  // staff glows brighter, then a burst of snowflakes from its top
-  s.glow.style.transformBox = "fill-box"; s.glow.style.transformOrigin = "50% 50%";
-  play(s.glow, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.8)", opacity: 1 }, { transform: "scale(1.2)", opacity: 1 }],
-    { duration: 700, easing: "ease-out" });
-  await play(s.staff, [{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }, { transform: "translateY(0)" }],
-    { duration: 500, easing: "ease-out" });
-  const top = s.glow.getBoundingClientRect();
-  snowBurst(top.left + top.width / 2, top.top + top.height / 2);
-  const w = wave(s, 6);
-  const b = await say(s, "above", "magic");
-  await wait(rnd(1500, 2000)); blink(s);
-  w.cancel(); await unsay(b);
-  await play(s.el, [at(x, shown), at(x, shown - 8), at(x, hidden)], { duration: 550, easing: "ease-in" });
 }
 
 function snowBurst(cx, cy) {
@@ -470,32 +464,306 @@ function snowBurst(cx, cy) {
     ], { duration: rnd(1600, 2400), easing: "ease-out", fill: "forwards" }).finished.then(() => f.remove(), () => f.remove());
   }
 }
+async function staffMagic(s) {
+  s.glow.style.transformBox = "fill-box"; s.glow.style.transformOrigin = "50% 50%";
+  play(s.glow, [{ transform: "scale(1)" }, { transform: "scale(1.8)" }, { transform: "scale(1.2)" }], { duration: 700, easing: "ease-out" });
+  await play(s.staff, [{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }, { transform: "translateY(0)" }], { duration: 500, easing: "ease-out" });
+  const g = s.glow.getBoundingClientRect();
+  snowBurst(g.left + g.width / 2, g.top + g.height / 2);
+}
 
-// New Year scenes and strawberry scenes are mixed; weights keep it varied.
+function berryFly(from, to, w, ms) {    // from/to: {x, y} screen points; resolves when it lands
+  const f = document.createElement("div");
+  f.className = "sf-fly";
+  f.setAttribute("aria-hidden", "true");
+  f.style.width = w + "px";
+  f.innerHTML = BERRY;
+  document.body.append(f);
+  const midX = (from.x + to.x) / 2, midY = Math.min(from.y, to.y) - rnd(60, 140), spin = rnd(-300, 300);
+  const tx = to.x - w / 2, ty = to.y - w * 0.9;
+  return play(f, [
+    { transform: `translate(${from.x - w / 2}px, ${from.y - w / 2}px) rotate(0deg) scale(.4)`, opacity: 0 },
+    { transform: `translate(${from.x - w / 2}px, ${from.y - w / 2}px) rotate(0deg) scale(1)`, opacity: 1, offset: .12 },
+    { transform: `translate(${midX - w / 2}px, ${midY}px) rotate(${spin / 2}deg) scale(1)`, opacity: 1, offset: .55 },
+    { transform: `translate(${tx}px, ${ty}px) rotate(${spin}deg) scale(.8)`, opacity: 1, offset: .92 },
+    { transform: `translate(${tx}px, ${ty + w * 0.6}px) rotate(${spin}deg) scale(.5)`, opacity: 0 },
+  ], { duration: ms, easing: "ease-in-out" }).then(() => f.remove());
+}
+
+function makeSack(s) {
+  const sack = document.createElement("div");
+  sack.className = "sf-sack";
+  sack.setAttribute("aria-hidden", "true");
+  const w = s.W * 0.72, h = w * 150 / 140;
+  sack.style.width = w + "px";
+  sack.innerHTML = SACK;
+  document.body.append(sack);
+  return { el: sack, w, h, y: innerHeight - h * 0.98 };
+}
+const sackAt = (k, x) => ({ transform: `translate(${x}px, ${k.y}px)` });
+function squish(k, x) {
+  k.el.animate([sackAt(k, x), { transform: `translate(${x}px, ${k.y + 4}px) scale(1.06, .94)` }, sackAt(k, x)], { duration: 260 });
+}
+
+// ---- solo scenes (s = Ded Moroz or Akshakar) -------------------------------
+async function sceneRun(s) {
+  const x = rnd(0.1, 0.65) * innerWidth, y = ground(s);
+  await play(s.el, [at(x, innerHeight), at(x, y - rnd(12, 26)), at(x, y + 4), at(x, y)], { duration: rnd(550, 750), easing: "ease-out" });
+  sway(s, 0, 10, 900);
+  const w = wave(s);
+  await talk(s, "above", "hi", rnd(1200, 1800));
+  w.cancel();
+  const right = x + s.W / 2 > innerWidth / 2;
+  const tx = right ? innerWidth + 30 : -s.W - 30, lean = right ? 9 : -9;
+  const stop = walking(s, true);
+  const arm = s.arm.animate([{ transform: "rotate(8deg)" }, { transform: "rotate(30deg)" }], { duration: 170, iterations: Infinity, direction: "alternate" });
+  await play(s.el, [at(x, y, "rotate(0deg)"), at(x + (right ? 10 : -10), y, `rotate(${lean}deg)`), at(tx, y, `rotate(${lean}deg)`)],
+    { duration: Math.max(900, Math.abs(tx - x) * rnd(1.3, 1.9)), easing: "ease-in" });
+  stop(); arm.cancel();
+}
+
+async function sceneSide(s) {
+  const left = coin();
+  const m = leanIn(s, left, rnd(0.2, 0.6) * innerHeight - s.H / 2);
+  await m.enter();
+  const w = wave(s);
+  await talk(s, left ? "right" : "left", "hi", rnd(1400, 2000));
+  w.cancel();
+  await m.leave();
+}
+
+async function sceneTop(s) {
+  const m = hangTop(s, rnd(0.08, 0.7) * innerWidth);
+  await m.enter();
+  const w = wave(s);
+  await talk(s, "below", "hi", rnd(1400, 2000));
+  w.cancel();
+  await m.leave();
+}
+
+async function sceneBottom(s) {
+  const m = riseBottom(s, rnd(0.08, 0.7) * innerWidth);
+  await m.enter();
+  const w = wave(s);
+  await talk(s, "above", "hi", rnd(1400, 2000));
+  w.cancel();
+  await m.leave();
+}
+
+async function sceneEat(s) {
+  let m;
+  if (coin(0.4)) m = leanIn(s, coin(), rnd(0.25, 0.55) * innerHeight - s.H / 2);
+  else m = riseBottom(s, rnd(0.1, 0.65) * innerWidth, 0.62);
+  await m.enter();
+  await eatBite(s);
+  await m.leave();
+}
+
+async function sceneMagic(s) {
+  const m = riseBottom(s, rnd(0.1, 0.65) * innerWidth, 0.75);
+  await m.enter();
+  await staffMagic(s);
+  const w = wave(s, 6);
+  await talk(s, "above", "magic", rnd(1500, 2000));
+  w.cancel();
+  await m.leave();
+}
+
+async function sceneSack(s) {
+  const fromLeft = coin();
+  const k = makeSack(s);
+  const stopX = fromLeft ? rnd(0.12, 0.35) * innerWidth : innerWidth - rnd(0.12, 0.35) * innerWidth - s.W - k.w * 0.8;
+  const startX = fromLeft ? -s.W - k.w : innerWidth + 20;
+  const endX = fromLeft ? innerWidth + 20 : -s.W - k.w - 30;
+  const off = fromLeft ? s.W * 0.78 : -k.w * 0.8;
+  const y = ground(s);
+  let stop = walking(s, false);
+  const tIn = Math.abs(stopX - startX) * 3.2;
+  await Promise.all([
+    play(s.el, [at(startX, y), at(stopX, y)], { duration: tIn, easing: "ease-out" }),
+    play(k.el, [sackAt(k, startX + off), sackAt(k, stopX + off)], { duration: tIn, easing: "ease-out" }),
+  ]);
+  stop();
+  const mouth = { x: stopX + off + k.w / 2, y: k.y + k.h * 0.27 };
+  const b = await say(s, "above", "sack");
+  const n = 3 + ((Math.random() * 3) | 0);
+  for (let i = 0; i < n; i++) {
+    s.arm.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(30deg)" }, { transform: "rotate(0deg)" }], { duration: 500 });
+    berryFly({ x: rnd(0.05, 0.95) * innerWidth, y: rnd(0.1, 0.4) * innerHeight }, mouth, s.W * rnd(0.16, 0.22), rnd(900, 1200))
+      .then(() => squish(k, stopX + off));
+    await wait(rnd(380, 560));
+  }
+  await wait(900);
+  blink(s);
+  await unsay(b);
+  stop = walking(s, false);
+  const tOut = Math.abs(endX - stopX) * 2.6;
+  await Promise.all([
+    play(s.el, [at(stopX, y), at(endX, y)], { duration: tOut, easing: "ease-in" }),
+    play(k.el, [sackAt(k, stopX + off), sackAt(k, endX + off)], { duration: tOut, easing: "ease-in" }),
+  ]);
+  stop();
+  k.el.remove();
+}
+
+// ---- together ---------------------------------------------------------------
+async function duoWalk(m, a) {
+  const fromLeft = coin();
+  const gap = m.W * 0.92;
+  const cx = innerWidth / 2 - (m.W + gap) / 2;
+  const lead = fromLeft ? [a, m] : [m, a];             // she walks in front half of the time
+  if (coin()) lead.reverse();
+  const off = (i) => i * gap;
+  const startBase = fromLeft ? -m.W * 2 - gap : innerWidth + 20;
+  const endBase = fromLeft ? innerWidth + 20 : -m.W * 2 - gap;
+  const tIn = Math.abs(cx - startBase) * 2.8;
+  await walkTo(lead.map((s, i) => [s, startBase + off(i), cx + off(i)]), tIn, "ease-out");
+  const w1 = wave(lead[0], 6);
+  await talk(lead[0], "above", "duo", rnd(1200, 1600));
+  w1.cancel();
+  const w2 = wave(lead[1], 6);
+  await talk(lead[1], "above", "duo", rnd(1200, 1600));
+  w2.cancel();
+  await walkTo(lead.map((s, i) => [s, cx + off(i), endBase + off(i)]), Math.abs(endBase - cx) * 2.4, "ease-in");
+}
+
+async function duoPeek(m, a) {
+  const mLeft = coin();
+  const y1 = rnd(0.2, 0.55) * innerHeight - m.H / 2, y2 = rnd(0.2, 0.55) * innerHeight - a.H / 2;
+  const mm = leanIn(m, mLeft, y1), aa = leanIn(a, !mLeft, y2);
+  await Promise.all([mm.enter(), wait(rnd(150, 450)).then(aa.enter)]);
+  const w = [wave(m, 10), wave(a, 10)];
+  await talk(m, mLeft ? "right" : "left", "hi", rnd(1100, 1500));
+  await talk(a, mLeft ? "left" : "right", "hi", rnd(1100, 1500));
+  w.forEach((x) => x.cancel());
+  await Promise.all([mm.leave(), wait(rnd(100, 300)).then(aa.leave)]);
+}
+
+async function duoTop(m, a) {
+  const x1 = rnd(0.05, 0.35) * innerWidth, x2 = x1 + m.W * rnd(1.1, 1.6);
+  const [s1, s2] = coin() ? [m, a] : [a, m];
+  const h1 = hangTop(s1, x1), h2 = hangTop(s2, Math.min(innerWidth - s2.W * 0.8, x2));
+  await Promise.all([h1.enter(), wait(rnd(250, 600)).then(h2.enter)]);
+  const w = [wave(s1, 10), wave(s2, 10)];
+  await talk(s1, "below", "hi", rnd(1100, 1500));
+  await talk(s2, "below", "hi", rnd(1100, 1500));
+  w.forEach((x) => x.cancel());
+  await Promise.all([h1.leave(), wait(rnd(100, 300)).then(h2.leave)]);
+}
+
+async function duoEat(m, a) {
+  const x = rnd(0.05, Math.max(0.06, 0.95 - (m.W * 1.9) / innerWidth)) * innerWidth;
+  const [s1, s2] = coin() ? [m, a] : [a, m];
+  const r1 = riseBottom(s1, x, 0.62), r2 = riseBottom(s2, x + s1.W * 0.9, 0.62);
+  await Promise.all([r1.enter(), wait(200).then(r2.enter)]);
+  await Promise.all([eatBite(s1), wait(rnd(900, 1300)).then(() => eatBite(s2))]);
+  const r = s1.el.getBoundingClientRect();
+  floaters(r.right, r.top + r.height * 0.3, ["💕", "🍓", "✨"], 7);
+  await wait(900);
+  await Promise.all([r1.leave(), wait(150).then(r2.leave)]);
+}
+
+async function duoSack(m, a) {
+  // Ded Moroz with the sack on one side, Akshakar on the other throws strawberries in
+  const mLeft = coin();
+  const k = makeSack(m);
+  const mX = mLeft ? rnd(0.04, 0.18) * innerWidth : innerWidth - rnd(0.04, 0.18) * innerWidth - m.W - k.w * 0.8;
+  const off = mLeft ? m.W * 0.78 : -k.w * 0.8;
+  const aX = mLeft ? Math.min(innerWidth - a.W * 0.9, mX + m.W + k.w * 1.6) : Math.max(-a.W * 0.1, mX - k.w - a.W * 1.4);
+  const mStart = mLeft ? -m.W - k.w - 20 : innerWidth + 20, aStart = mLeft ? innerWidth + 20 : -a.W - 20;
+  const t = 1500;
+  const stopM = walking(m, false), stopA = walking(a, false);
+  await Promise.all([
+    play(m.el, [at(mStart, ground(m)), at(mX, ground(m))], { duration: t, easing: "ease-out" }),
+    play(k.el, [sackAt(k, mStart + off), sackAt(k, mX + off)], { duration: t, easing: "ease-out" }),
+    play(a.el, [at(aStart, ground(a)), at(aX, ground(a))], { duration: t, easing: "ease-out" }),
+  ]);
+  stopM(); stopA();
+  const mouth = { x: mX + off + k.w / 2, y: k.y + k.h * 0.27 };
+  const bA = await say(a, "above", "throw");
+  const n = 3 + ((Math.random() * 2) | 0);
+  for (let i = 0; i < n; i++) {
+    await play(a.arm, [{ transform: "rotate(0deg)" }, { transform: "rotate(-40deg)" }], { duration: 180 });
+    const hand = a.arm.getBoundingClientRect();
+    a.arm.animate([{ transform: "rotate(-40deg)" }, { transform: "rotate(25deg)" }, { transform: "rotate(0deg)" }], { duration: 380 });
+    berryFly({ x: hand.left + hand.width * 0.6, y: hand.top + hand.height * 0.2 }, mouth, m.W * 0.18, rnd(750, 950)).then(() => squish(k, mX + off));
+    await wait(rnd(550, 750));
+  }
+  await unsay(bA);
+  await talk(m, "above", "sack", rnd(1100, 1500));
+  // off they go, each to their own side
+  const sM = walking(m, false), sA = walking(a, false);
+  const mEnd = mLeft ? -m.W - k.w - 30 : innerWidth + 30, aEnd = mLeft ? innerWidth + 30 : -a.W - 30;
+  await Promise.all([
+    play(m.el, [at(mX, ground(m)), at(mEnd, ground(m))], { duration: 1500, easing: "ease-in" }),
+    play(k.el, [sackAt(k, mX + off), sackAt(k, mEnd + off)], { duration: 1500, easing: "ease-in" }),
+    play(a.el, [at(aX, ground(a)), at(aEnd, ground(a))], { duration: 1500, easing: "ease-in" }),
+  ]);
+  sM(); sA();
+  k.el.remove();
+}
+
+async function duoDance(m, a) {
+  const x = innerWidth / 2 - m.W * 0.95;
+  const [s1, s2] = coin() ? [m, a] : [a, m];
+  const r1 = riseBottom(s1, x, 0.7), r2 = riseBottom(s2, x + s1.W * 0.9, 0.7);
+  await Promise.all([r1.enter(), r2.enter()]);
+  // hop in turns, wiggle, beards and braids flying
+  const hop = (s, d) => s.bob.animate([{ transform: "translateY(0) rotate(0deg)" }, { transform: "translateY(-26px) rotate(-6deg)" },
+    { transform: "translateY(0) rotate(0deg)" }, { transform: "translateY(-26px) rotate(6deg)" }, { transform: "translateY(0) rotate(0deg)" }],
+    { duration: 900, iterations: 3, delay: d, easing: "ease-in-out" });
+  const swing = (s) => s.beard.animate([{ transform: "rotate(-12deg)" }, { transform: "rotate(12deg)" }], { duration: 450, iterations: 6, direction: "alternate" });
+  const arms = (s) => s.arm.animate([{ transform: "rotate(-20deg)" }, { transform: "rotate(25deg)" }], { duration: 300, iterations: 9, direction: "alternate" });
+  const anims = [hop(s1, 0), hop(s2, 450), swing(s1), swing(s2), arms(s1), arms(s2)];
+  await wait(900);
+  const r = s1.el.getBoundingClientRect();
+  snowBurst(r.right, r.top + r.height * 0.2);
+  await talk(s1, "above", "duo", 1100);
+  await talk(s2, "above", "duo", 1100);
+  await Promise.all(anims.map((x) => x.finished.catch(() => {})));
+  await Promise.all([r1.leave(), r2.leave()]);
+}
+
+// [scene, weight, who]: who = "m" Ded Moroz only, "any" either one, "duo" both
 const SCENES = [
-  [sceneRun, 2], [sceneSide, 2], [sceneTop, 2], [sceneBottom, 1.5], [sceneMagic, 1.5],
-  [sceneEat, 2], [sceneSack, 2],
+  [sceneRun, 2, "any"], [sceneSide, 2, "any"], [sceneTop, 1.6, "any"], [sceneBottom, 1.2, "any"],
+  [sceneMagic, 1.4, "any"], [sceneEat, 2, "any"], [sceneSack, 1.6, "m"],
+  [duoWalk, 1.4, "duo"], [duoPeek, 1.2, "duo"], [duoTop, 1, "duo"], [duoEat, 1.4, "duo"], [duoSack, 1.4, "duo"], [duoDance, 1.2, "duo"],
 ];
 const recent = [];
 
 function choose() {
   const pool = SCENES.filter(([f]) => !recent.includes(f));
   let r = Math.random() * pool.reduce((t, [, w]) => t + w, 0);
-  for (const [f, w] of pool) { if ((r -= w) <= 0) return f; }
-  return pool[0][0];
+  for (const e of pool) { if ((r -= e[1]) <= 0) return e; }
+  return pool[0];
 }
 
-async function run(scene) {
+async function run([scene, , who]) {
   busy = true;
-  const s = make();
-  try { await scene(s); } finally { s.el.remove(); busy = false; }
+  const made = [];
+  try {
+    if (who === "duo") {
+      const m = make("m"), a = make("a");
+      made.push(m, a);
+      await scene(m, a);
+    } else {
+      const s = make(who === "any" ? (coin(0.55) ? "m" : "a") : who);
+      made.push(s);
+      await scene(s);
+    }
+  } finally {
+    made.forEach((s) => s.el.remove());
+    document.querySelectorAll(".sf-sack, .sf-bubble").forEach((e) => e.remove());
+    busy = false;
+  }
 }
 
 async function show() {
   if (busy || document.hidden || stopped) return;
-  const f = choose();
-  recent.push(f); if (recent.length > 2) recent.shift();   // no repeats of the last two
-  await run(f);
+  const e = choose();
+  recent.push(e[0]); if (recent.length > 2) recent.shift();
+  await run(e);
 }
 
 function schedule(ms) {
@@ -514,8 +782,9 @@ export function stopSantaFg() {
   document.querySelectorAll(".sf, .sf-bubble, .sf-sack, .sf-fly, .sf-flake, .sf-crumb").forEach((e) => e.remove());
 }
 
-// for testing: play one scene now (index in SCENES)
-export function playSantaScene(i) {
+// for testing: play one scene now (index in SCENES; ch forces "m"/"a" for solo scenes)
+export function playSantaScene(i, ch) {
   if (busy) return Promise.resolve();
-  return run(SCENES[i][0]);
+  const e = SCENES[i];
+  return run(ch && e[2] !== "duo" ? [e[0], e[1], ch] : e);
 }
