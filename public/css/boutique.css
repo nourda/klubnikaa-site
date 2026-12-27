@@ -1,0 +1,194 @@
+/* ==========================================================================
+   "Chocolatier" look — loaded after style.css / newyear.css.
+   To go back to the previous look, remove the <link> to this file in index.html.
+   ========================================================================== */
+:root {
+  --cream: #fdf6ee;
+  --cream-2: #f6e8da;
+  --choc: #3a1d12;
+  --choc-2: #5b2e1c;
+  --berry: #d42a3a;
+  --berry-2: #a8121f;
+  --gold: #c9a24b;
+  --gold-2: #e8cd86;
+  --ink: #2b1710;
+  --muted: #8b6f63;
+  --line: #eedfd1;
+  --f-display: "Cormorant Garamond", "Lora", Georgia, serif;
+  --f-body: "Manrope", "Montserrat", system-ui, sans-serif;
+  --drip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 30'%3E%3Cpath d='M0 0h160v8c-6 0-8 3-9 8-1 6-3 10-7 10s-6-4-7-10c-1-5-4-8-10-8-7 0-9 3-10 6-1 4-2 6-5 6s-4-2-5-6c-1-3-4-6-11-6-6 0-8 2-9 9-1 8-3 13-8 13s-7-5-8-13c-1-7-3-9-9-9-5 0-7 2-8 5-1 3-2 5-4 5s-3-2-4-5c-1-3-3-5-8-5-6 0-8 2-9 7-1 4-3 6-6 6s-5-2-6-6C14 10 10 8 0 8z' fill='%233a1d12'/%3E%3C/svg%3E");
+}
+
+body {
+  font-family: var(--f-body);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(212, 42, 58, .05) 0 120px, transparent 121px),
+    radial-gradient(circle at 85% 60%, rgba(201, 162, 75, .07) 0 160px, transparent 161px),
+    var(--cream);
+}
+
+/* ---------- header: chocolate band with a drip edge ---------- */
+.top {
+  max-width: none;
+  margin: 0;
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 26px 16px 30px;
+  background:
+    radial-gradient(ellipse at 50% -40%, rgba(255, 255, 255, .12), transparent 60%),
+    linear-gradient(180deg, var(--choc-2), var(--choc));
+  color: var(--cream);
+  text-align: center;
+}
+.top::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -26px; height: 28px;
+  background: var(--drip) repeat-x 0 0 / 160px 28px; pointer-events: none;
+}
+.theme-newyear .top { padding-top: 34px; }
+.brand { flex-direction: column; gap: 8px; }
+.logo {
+  width: 86px; height: 86px;
+  box-shadow: 0 0 0 3px var(--choc), 0 0 0 5px var(--gold), 0 8px 22px rgba(0, 0, 0, .35);
+}
+.brand-name {
+  font-family: var(--f-display); font-style: italic; font-weight: 600;
+  font-size: clamp(26px, 6.5vw, 36px); letter-spacing: .01em; line-height: 1.05; color: #fff8f0;
+}
+.tagline {
+  color: var(--gold-2); font-size: 10.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  max-width: 300px; margin: 0 auto;
+}
+.lang {
+  position: absolute; top: 12px; right: 12px; z-index: 7;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(232, 205, 134, .35); border-radius: 10px; padding: 2px;
+}
+.lang button { color: #e9d6c6; font-size: 11px; letter-spacing: .08em; border-radius: 8px; padding: 5px 9px; }
+.lang button.on { background: var(--gold); color: var(--choc); }
+
+/* ---------- contact buttons ---------- */
+.contact-bar { margin: 40px auto 6px; justify-content: center; gap: 10px; }
+.cbtn {
+  border-radius: 12px; font-weight: 700; letter-spacing: .02em; padding: 10px 12px;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(58, 29, 18, .06);
+}
+.cbtn-wa { color: #178a48; background: #fff; }
+.cbtn-ig { color: #c2336a; background: #fff; }
+.cbtn:hover { filter: none; border-color: currentColor; transform: translateY(-1px); }
+.cbtn svg { flex: none; }
+
+/* ---------- banners ---------- */
+.ny-banner { border-radius: 16px !important; }
+.notice { border-radius: 12px; max-width: 1068px; margin: 8px auto; background: var(--berry); }
+.myorder { border-radius: 10px; }
+
+/* ---------- headings ---------- */
+main { padding-top: 10px; }
+h1 {
+  font-family: var(--f-display); font-style: italic; font-weight: 600;
+  font-size: clamp(36px, 8vw, 56px); line-height: 1; color: var(--choc); letter-spacing: -.005em; margin-top: 18px;
+}
+h1::after {
+  width: 90px; height: 2px; margin-top: 12px; border-radius: 0;
+  background: linear-gradient(90deg, var(--gold), var(--gold-2) 60%, transparent);
+}
+.pickup { font-size: 14.5px; color: var(--muted); }
+
+/* ---------- category tabs (instead of pills) ---------- */
+#cats { gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 0; margin-bottom: 10px; }
+#cats .chip, .theme-newyear #cats .chip.on {
+  background: none; border: 0; border-radius: 0; padding: 10px 12px 11px; color: var(--muted);
+  font-weight: 600; font-size: 14px; position: relative;
+}
+#cats .chip span { color: #b9a197; font-size: 11px; vertical-align: 1px; }
+#cats .chip.on, .theme-newyear #cats .chip.on { color: var(--choc); }
+#cats .chip.on::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--berry);
+}
+#cats .chip.on span { color: var(--berry); }
+#prices .chip, .theme-newyear #prices .chip.on {
+  border-radius: 8px; background: #fff; border: 1px solid var(--line); color: var(--muted); font-weight: 600;
+}
+#prices .chip.on, .theme-newyear #prices .chip.on { background: var(--choc); border-color: var(--choc); color: var(--cream); }
+
+.hint { color: var(--muted); }
+.sort select { border-radius: 10px; border-color: var(--line); font-family: var(--f-body); }
+
+/* ---------- product cards ---------- */
+.grid { gap: 14px; }
+@media (min-width: 640px) { .grid { gap: 20px; } }
+.card {
+  border-radius: 20px; padding: 8px; background: #fff; border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 10px 24px -12px rgba(58, 29, 18, .25);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.theme-newyear .card { box-shadow: 0 10px 24px -12px rgba(58, 29, 18, .25); }
+@media (hover: hover) { .card:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -14px rgba(58, 29, 18, .35); } }
+.ph { border-radius: 14px; }
+.num, .theme-newyear .card.ny-item .num {
+  top: 8px; left: 8px; border-radius: 8px; padding: 3px 9px 4px;
+  background: rgba(58, 29, 18, .82); color: var(--gold-2);
+  font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 15px; letter-spacing: .02em;
+  backdrop-filter: blur(4px);
+}
+.badge { border-radius: 8px; }
+.info { padding: 10px 6px 4px; gap: 3px; }
+.price { font-family: var(--f-display); font-weight: 700; font-size: 25px; line-height: 1.1; color: var(--choc); }
+.por { font-family: var(--f-body); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--berry-2); }
+.meta { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.btn {
+  border-radius: 12px; background: var(--choc); color: #fff6ec; font-weight: 700; letter-spacing: .03em; padding: 11px 12px; margin-top: 8px;
+}
+.btn:hover { background: var(--berry); }
+.btn-chosen { background: var(--berry); }
+.btn-chosen:hover { background: var(--berry-2); }
+.btn:disabled { background: #eadfd7; color: #9d8a82; }
+
+/* ---------- order bar + sheet ---------- */
+.cartbar {
+  border-radius: 16px; background: linear-gradient(180deg, var(--choc-2), var(--choc));
+  border: 1px solid rgba(232, 205, 134, .45); box-shadow: 0 14px 30px -8px rgba(58, 29, 18, .55);
+}
+.cartbar-cta { border-radius: 10px; background: var(--berry); }
+.sheet { background: var(--cream); border-radius: 22px; }
+.sheet-head h2 { font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 28px; color: var(--choc); }
+.cart-list li { border-radius: 14px; border: 1px solid var(--line); }
+.cart-list img { border-radius: 10px; }
+.qty button { border-radius: 9px; }
+.sheet input, .sheet textarea { border-radius: 12px; }
+.method { border-radius: 12px; }
+.method button { border-radius: 9px; }
+.method button.on { background: var(--choc); }
+.btn-wa { background: #178a48; border-radius: 14px; }
+.btn-wa:hover { background: #12733c; }
+.btn-ghost { border-radius: 12px; }
+.route-info { border-radius: 12px; }
+.x { border-radius: 10px; }
+
+/* ---------- footer: chocolate band with drips on top ---------- */
+.foot {
+  position: relative; margin-top: 48px; padding: 34px 16px calc(120px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, var(--choc), #2a140c); color: #d9c2b3;
+}
+.foot::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -26px; height: 28px;
+  background: var(--drip) repeat-x 40px 0 / 160px 28px; transform: scaleY(-1); pointer-events: none;
+}
+.foot a { color: var(--gold-2); }
+body { padding-bottom: 0; }
+
+/* regular (lining) figures for prices, numbers and the shop name */
+.price, .num, .brand-name, .sheet-head h2, h1 { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+
+/* secondary button stays light */
+.btn.btn-ghost { background: #fff; color: var(--choc); border: 1px solid var(--line); }
+.btn.btn-ghost:hover { background: var(--cream-2); }
+
+/* New Year: the garland hangs over the chocolate band */
+.theme-newyear .ny-garland { position: absolute; top: 0; left: 0; right: 0; margin: 0; z-index: 6; }
+.theme-newyear .top { padding-top: 92px; }
+@media (min-width: 700px) { .theme-newyear .top { padding-top: 108px; } }
+.theme-newyear .lang { top: 44px; background: var(--choc); }
+@media (min-width: 700px) { .theme-newyear .lang { top: 52px; } }
